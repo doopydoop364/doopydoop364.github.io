@@ -1,49 +1,49 @@
 {
-  "blocked": 90,
+  "blocked": 91,
   "concentration": {
     "crawled": {
-      "effectiveDomains": 4344.5496,
+      "effectiveDomains": 4435.0565,
       "herfindahl": 0.0002,
-      "top1": 0.0136,
-      "top5": 0.0167,
-      "total": 904470
+      "top1": 0.0134,
+      "top5": 0.0164,
+      "total": 918736
     },
     "pending": {
-      "effectiveDomains": 482.7316,
+      "effectiveDomains": 481.3137,
       "herfindahl": 0.0021,
       "top1": 0.0314,
       "top5": 0.0627,
-      "total": 499999
+      "total": 499996
     }
   },
   "crawling": true,
-  "documents": 832037,
+  "documents": 844513,
   "domain_metrics_available": false,
-  "done": 904470,
-  "duplicate_ratio": 0.08158170850575154,
-  "duplicates": 67879,
-  "failed": 43932,
-  "generated_at": "2026-12-11T21:26:35.892226+00:00",
+  "done": 918736,
+  "duplicate_ratio": 0.08209465100004382,
+  "duplicates": 69330,
+  "failed": 44498,
+  "generated_at": "2026-12-12T11:21:58.275221+00:00",
   "health": {
     "api": "ok",
     "dashboard": "ok",
-    "data_age_sec": 39,
+    "data_age_sec": 5,
     "failed_polls": 13,
     "last_error": null,
-    "successful_polls": 2384
+    "successful_polls": 2802
   },
-  "hosts": 193801,
+  "hosts": 195452,
   "in_flight": 8,
-  "indexed": 765800,
-  "links": 38043641,
-  "pending": 499999,
+  "indexed": 776817,
+  "links": 38640770,
+  "pending": 499996,
   "pending_demand": 0,
-  "pending_public": 499999,
+  "pending_public": 499996,
   "recent_errors": null,
-  "recrawls_due": 744289,
+  "recrawls_due": 746009,
   "schema_version": 1,
   "top_failures": [],
   "top_low_yield": [],
   "top_pending": [],
-  "uptime_sec": 287471
+  "uptime_sec": 337628
 }
