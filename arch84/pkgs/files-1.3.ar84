@@ -1,8 +1,8 @@
 AR84 1
 name files
-version 1.2
+version 1.3
 desc files: look through folders, open, copy, move, delete
-depends arch84>=0.0.8
+depends arch84>=0.0.8 edit less
 groups apps
 needs 25000
 D	/usr/bin
@@ -19,4 +19,4 @@ F	/usr/bin/files	1986	537f-6b30
 +	old=p.split('/')[-1];p=p[:p.rfind('/')]or'/';names=listing()[0];i=names.index(old)if old in names else 0\n elif k=='right':more(n)\n elif v.isdir(full(n)):p=full(n);i=0\n else:open_(n)\n\nui.close()\n
 F	/usr/share/applications/files.desktop	44	5757-ef7
 +	Name=Files\nExec=files\nIcon=oy57a8w8ak8y5eqh\n
-END	5	3a11-fdcd
+END	5	d806-17a

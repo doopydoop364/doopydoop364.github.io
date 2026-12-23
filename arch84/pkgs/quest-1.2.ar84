@@ -1,8 +1,8 @@
 AR84 1
 name quest
-version 1.1
+version 1.2
 desc learn Linux: 24 levels, each solved with real commands
-depends arch84>=0.0.8
+depends arch84>=0.0.8 edit findutils gawk grep man-db sed
 groups education
 needs 12000
 D	/usr/bin
@@ -51,4 +51,4 @@ F	/usr/share/quest/3	2060	321e-682d
 +	l one of all.\nWhich option of ls sorts by\nsize? Write only its letter\ninto: letter' &&\nH='man ls' &&\nC='test "$(cat letter)" = S || test "$(cat letter)" = -S'\ntest $n = 24 && N='The secret' &&\nT='tr '\\''a-c'\\'' '\\''x-z'\\'' swaps letters.\nsecret is in ROT13
 +	: every letter\nmoved by 13. Turn it back with\ntr '\\''A-Za-z'\\'' '\\''N-ZA-Mn-za-m'\\''\nand write it into: answer' &&\nH='tr '\\''A-Za-z'\\'' '\\''N-ZA-Mn-za-m'\\'' < secret > answer' &&\nS='echo '\\''Yvahk vf sha'\\'' > secret' &&\nC='test "$(cat answer)" = "Linux is
 +	 fun"'\nn=$n\n
-END	10	7234-98ce
+END	10	3190-a5ca

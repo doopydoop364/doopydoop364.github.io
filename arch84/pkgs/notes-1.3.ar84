@@ -1,8 +1,8 @@
 AR84 1
 name notes
-version 1.2
+version 1.3
 desc notes and todo: short texts, and a list to tick off
-depends arch84>=0.0.8
+depends arch84>=0.0.8 edit less
 groups apps
 needs 22000
 D	/usr/bin
@@ -25,4 +25,4 @@ F	/usr/share/applications/notes.desktop	54	76d-1220
 +	Name=Notes\nExec=notes\nIcon=yw53qub79m2b7dm2b7hm2b7lg2\n
 F	/usr/share/applications/todo.desktop	62	927d-1434
 +	Name=Todo\nExec=todo\nIcon=nw53qug7944bd9f3g7h44bdhf3d7p44ddpf3\n
-END	7	37b4-b825
+END	7	827a-bbc3
