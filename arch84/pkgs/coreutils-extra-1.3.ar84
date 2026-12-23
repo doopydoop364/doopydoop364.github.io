@@ -1,0 +1,50 @@
+AR84 1
+name coreutils-extra
+version 1.3
+desc comm expand factor fold join mktemp nproc paste realpath shuf split tac truncate tsort
+depends arch84>=0.0.8
+groups base-extra
+needs 20000
+D	/usr/bin
+F	/usr/bin/comm	417	7512-7cc1
++	#!/usr/bin/python\no,r=options('123')\nif len(r)!=2:sh.err('usage: comm [-123] FILE1 FILE2');exit(1)\na=list(lines(r[0]));b=list(lines(r[1]));t2=''if'1'in o else'\\t';t3=t2+(''if'2'in o else'\\t');i=j=0\nwhile i<len(a)or j<len(b):\n if j>=len(b)or(i<len(a)and a[i
++	]<b[j]):\n  if'1'not in o:print(a[i])\n  i+=1\n elif i>=len(a)or b[j]<a[i]:\n  if'2'not in o:print(t2+b[j])\n  j+=1\n else:\n  if'3'not in o:print(t3+a[i])\n  i+=1;j+=1\n
+F	/usr/bin/expand	173	2e81-33a9
++	#!/usr/bin/python\no,r=options('t:');n=int(o.get('t',8))\nfor f in r or['-']:\n for ln in lines(f):\n  w=ln.split('\\t');t=w.pop(0)\n  for p in w:t+=' '*(n-len(t)%n)+p\n  print(t)\n
+F	/usr/bin/factor	421	44e4-7e67
++	#!/usr/bin/python\ndef show(d):\n try:\n  a=int(d)\n  if a<0:raise ValueError()\n except ValueError:sh.err("factor: '"+d+"' is not a valid positive integer");_bad[0]=1;return\n c=str(a)+':';b=2\n while b*b<=a:\n  while a%b==0:c+=' '+str(b);a//=b\n  b+=1 if b==2 els
++	e 2\n  if b&1023==1:sh.poll()\n print(c+(' '+str(a)if a>1 else''))\na=options('')[1]\n\nif a:\n for w in a:show(w)\nelse:\n for ln in lines():\n  for w in ln.split():show(w)\n
+F	/usr/bin/fold	347	81c7-6367
++	#!/usr/bin/python\no,r=options('sw:');n=int(o.get('w',80))\nfor f in r or['-']:\n for ln in lines(f):\n  while True:\n   k=n\n   if'\\t'in ln[:n+1]:\n    k=c=0\n    while k<len(ln):\n     c=c+8-c%8 if ln[k]=='\\t'else c+1\n     if c>n and k:break\n     k+=1\n   if len(l
++	n)<=k:break\n   if's'in o:k=ln.rfind(' ',0,k)+1 or k\n   print(ln[:k]);ln=ln[k:]\n  print(ln)\n
+F	/usr/bin/join	822	e414-f6a0
++	#!/usr/bin/python\no,r=options('t:1:2:a:v:j:')\nif len(r)!=2:sh.err('usage: join [-t C] [-1 N] [-2 N] [-a 1|2] [-v 1|2] FILE1 FILE2');exit(1)\nt=o.get('t');c=t or' '\ndef load(a,c):\n f=[]\n for e in lines(a):d=e.split(t)if t else e.split();b=d.pop(c-1)if len(d)
++	>=c else'';f.append((b,d))\n return f\na=load(r[0],int(o.get('1',o.get('j',1))));b=load(r[1],int(o.get('2',o.get('j',1))));only=o.get('v');extra=o.get('a',only);i=j=0\n\nwhile i<len(a)or j<len(b):\n if j>=len(b)or(i<len(a)and a[i][0]<b[j][0]):\n  if extra=='1':p
++	rint(c.join([a[i][0]]+a[i][1]))\n  i+=1\n elif i>=len(a)or b[j][0]<a[i][0]:\n  if extra=='2':print(c.join([b[j][0]]+b[j][1]))\n  j+=1\n else:\n  k=a[i][0];e=j\n  while e<len(b)and b[e][0]==k:e+=1\n  while i<len(a)and a[i][0]==k:\n   if not only:\n    for q in range(
++	j,e):print(c.join([k]+a[i][1]+b[q][1]))\n   i+=1\n  j=e\n
+F	/usr/bin/mktemp	384	1863-7e9b
++	#!/usr/bin/python\nfrom random import getrandbits,seed;from A84FS import now_ms;o,r=options('d');seed(now_ms()or 1)\nL='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';v=sh.vfs\nif not v.isdir('/tmp'):v.mkdir('/tmp')\nwhile True:\n p='/tmp/tmp.'
++	+''.join([L[getrandbits(16)%62]for i in range(10)])\n if not v.exists(p):break\n\nif'd'in o:v.mkdir(p)\nelse:v.write(p,'')\nprint(p)\n
+F	/usr/bin/nproc	27	7dce-8ca
++	#!/usr/bin/python\nprint(1)\n
+F	/usr/bin/paste	478	3dfa-8e7e
++	#!/usr/bin/python\no,r=options('sd:');d=o.get('d','\\t').replace('\\\\t','\\t').replace('\\\\n','\\n').replace('\\\\0','');r=r or['-']\ndef glue(a):\n c=a[0]\n for b in range(1,len(a)):c+=(d[(b-1)%len(d)]if d else'')+a[b]\n print(c)\nif's'in o:\n for f in r:\n  a=list(line
++	s(f))\n  if a:glue(a)\nelse:\n if'-'in r:same=lines('-')\n g=[same if f=='-'else lines(f)for f in r]\n while True:\n  a=[];n=0\n  for k in g:\n   for ln in k:n+=1;a.append(ln);break\n   else:a.append('')\n  if not n:break\n  glue(a)\n
+F	/usr/bin/realpath	284	2828-5ca1
++	#!/usr/bin/python\nr=options('')[1]\nif not r:sh.err('realpath: missing operand');exit(1)\nfor p in r:\n q=sh.resolve(p)\n if hasattr(sh.vfs,'real'):q=sh.vfs.real(q)\n k=q[:q.rfind('/')]or'/'\n if sh.vfs.isdir(k):print(q)\n else:sh.err('realpath: '+p+': No such fi
++	le or directory');_bad[0]=1\n
+F	/usr/bin/shuf	356	a454-749c
++	#!/usr/bin/python\nfrom random import getrandbits,seed;from A84FS import now_ms;o,r=options('n:ei:')\nif'i'in o:lo,hi=o['i'].split('-');a=[str(i)for i in range(int(lo),int(hi)+1)]\nelif'e'in o:a=r\nelse:a=list(lines(r[0]if r else'-'))\nseed(now_ms()or 1);n=min(
++	int(o.get('n',len(a))),len(a))\nwhile n:i=getrandbits(24)%len(a);print(a[i]);a[i]=a[-1];a.pop();n-=1\n
+F	/usr/bin/split	282	d6f6-568d
++	#!/usr/bin/python\no,r=options('l:');n=int(o.get('l',1000));pre=r[1]if len(r)>1 else'x';k=0;a=[]\ndef put():global a,k;sh.vfs.write(sh.resolve(pre+chr(97+k//26)+chr(97+k%26)),'\\n'.join(a)+'\\n');k+=1;a=[]\nfor ln in lines(r[0]if r else'-'):\n a.append(ln)\n if l
++	en(a)==n:put()\nif a:put()\n
+F	/usr/bin/tac	92	6c7b-1d33
++	#!/usr/bin/python\nfor f in options('')[1]or['-']:\n a=list(lines(f))\n while a:print(a.pop())\n
+F	/usr/bin/truncate	242	1baf-4d5d
++	#!/usr/bin/python\no,r=options('s:')\nif's'not in o or not r:sh.err('usage: truncate -s N FILE...');exit(1)\nn=int(o['s'])\nfor f in r:\n p=sh.resolve(f);t=text(f)if sh.vfs.exists(p)else''\n if t is not None:sh.vfs.write(p,t[:n]+'\\x00'*(n-len(t)))\n
+F	/usr/bin/tsort	696	163c-e1e2
++	#!/usr/bin/python\nr=options('')[1];w=[]\nfor ln in lines(r[0]if r else'-'):w+=ln.split()\nif len(w)%2:sh.err('tsort: '+(r[0]if r else'-')+': input contains an odd number of tokens');exit(1)\nnames=[]\nfor x in w:\n if x not in names:names.append(x)\nnames.sort()
++	;left=[(w[i],w[i+1])for i in range(0,len(w),2)if w[i]!=w[i+1]];ready=[n for n in names if not[1 for a,b in left if b==n]]\n\nseen=0\nwhile ready:\n n=ready.pop(0);print(n);seen+=1;hit=[]\n for a,b in left:\n  if a==n and b not in hit:hit.append(b)\n left=[p for p
++	 in left if p[0]!=n];hit.reverse();ready+=[b for b in hit if not[1 for p in left if p[1]==b]]\nif seen<len(names):sh.err('tsort: '+(r[0]if r else'-')+': input contains a loop');exit(1)\n
+END	15	a1db-5746

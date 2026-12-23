@@ -1,0 +1,24 @@
+AR84 1
+name util-linux-extra
+version 1.1
+desc cal column hexdump look
+depends arch84>=0.0.8
+groups base-extra
+needs 20000
+D	/usr/bin
+F	/usr/bin/cal	1073	2d08-495d
++	#!/usr/bin/python\nfrom A84C5 import civil_from_days,clock_now,days_from_civil;o,r=options('my')\nN=('January','February','March','April','May','June','July','August','September','October','November','December');y=m=0;today=clock_now(sh)\nif today[0]is not No
++	ne:y,m=civil_from_days(today[0])[:2]\ntry:\n if r:\n  y=int(r[-1]);m=0\n  if len(r)>1:\n   m=int(r[0])\n   if not 1<=m<=12:raise ValueError()\n if not 1<=y<=9999:raise ValueError()\nexcept ValueError:sh.err('usage: cal [[MONTH] YEAR]   (or set the date: date -s ..
++	.)');exit(1)\n\nif'y'in o:m=0\ndef mid(c,b):a=(b-len(c)+1)//2;return' '*a+c+' '*(b-len(c)-a)\ndef month(e,g):\n a=days_from_civil(y,e,1);f=days_from_civil(y+e//12,e%12+1,1)-a;c=(a+(3 if'm'in o else 4))%7\n b=['  ']*c+['%2d'%(d+1)for d in range(f)];b+=['  ']*(42-
++	len(b))\n h=[mid(g,20),'Mo Tu We Th Fr Sa Su'if'm'in o else'Su Mo Tu We Th Fr Sa'];return h+[' '.join(b[d:d+7])for d in range(0,42,7)]\n\nif m:\n for ln in month(m,N[m-1]+' '+str(y)):print(ln)\nelse:\n print(mid(str(y),20))\n for i in range(12):\n  for ln in month
++	(i+1,N[i]):\n   if ln.strip():print(ln)\n  print()\n
+F	/usr/bin/column	501	4015-9abb
++	#!/usr/bin/python\no,r=options('ts:o:');s=o.get('s');g=o.get('o','  ');a=[]\nfor f in r or['-']:\n for ln in lines(f):\n  if s:\n   for c in s:ln=ln.replace(c,s[0])\n   w=ln.split(s[0])\n  else:w=ln.split()\n  if ln.strip():a.append(w)\nif't'not in o:\n a=[x for w i
++	n a for x in w]\n for x in a:print(x)\n exit(0)\nn=max([len(w)for w in a]+[0]);z=[max([len(w[i])for w in a if i<len(w)])for i in range(n)]\n\nfor w in a:w=w+['']*(n-len(w));print(g.join([w[i]+(' '*(z[i]-len(w[i]))if i<n-1 else'')for i in range(n)]))\n
+F	/usr/bin/hexdump	648	faf8-bd69
++	#!/usr/bin/python\no,r=options('Cn:');b=''.join([text(f)or''for f in r or['-']]).encode()\nif'n'in o:b=b[:int(o['n'])]\nlast=None;star=False\nfor i in range(0,len(b),16):\n p=b[i:i+16]\n if p==last and len(p)==16:\n  if not star:print('*')\n  star=True;continue\n s
++	tar=False;last=p\n if'C'in o:\n  h=' '.join(['%02x'%x for x in p[:8]]);h+='  '+' '.join(['%02x'%x for x in p[8:]])\n  print('%08x  %s  |%s|'%(i,h+' '*(48-len(h)),''.join([chr(x)if 32<=x<127 else'.'for x in p])))\n else:\n  w=['%04x'%(p[k]|(p[k+1]<<8 if k+1<len(
++	p)else 0))for k in range(0,len(p),2)];h='%07x '%i+' '.join(w);print(h+' '*(47-len(h)))\n\nif b:print(('%08x'if'C'in o else'%07x')%len(b))\n
+F	/usr/bin/look	165	e5ee-33ce
++	#!/usr/bin/python\nr=options('')[1]\nif len(r)!=2:sh.err('usage: look WORD FILE');exit(2)\nst=1\nfor ln in lines(r[1]):\n if ln[:len(r[0])]==r[0]:print(ln);st=0\nexit(st)\n
+END	5	25e3-59f0

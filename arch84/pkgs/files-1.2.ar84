@@ -1,0 +1,22 @@
+AR84 1
+name files
+version 1.2
+desc files: look through folders, open, copy, move, delete
+depends arch84>=0.0.8
+groups apps
+needs 25000
+D	/usr/bin
+D	/usr/share
+D	/usr/share/applications
+F	/usr/bin/files	1986	537f-6b30
++	#!/usr/bin/python\nfrom A84TK import App,quoted;v=sh.vfs;p=sh.resolve(argv[1]if len(argv)>1 else'.')\nif not v.isdir(p):sh.err('files: '+p+': Not a directory');exit(1)\nui=App(sh,'')\nif not ui.ok():sh.err("files: needs the calculator's screen");exit(1)\ndef fu
++	ll(a):return p.rstrip('/')+'/'+a\ndef listing():\n a=[];b=[]\n for c in v.listdir(p):\n  if v.isdir(full(c)):a.append((c+'/','b'))\n  else:d=v.size(full(c));d=str(d)if d<10000 else str(d//1000)+'k';b.append((c[:29-len(d)]+' '*max(1,30-len(c)-len(d))+d,'w'))\n f=
++	[e[0][:-1]for e in a]+[c for c in v.listdir(p)if not v.isdir(full(c))];return(f,a+b)\n\ndef program(a):\n for b in v.lines(full(a)):return b[:2]=='#!'\ndef open_(a):\n if a[-4:]=='.sh'or program(a):ui.run(quoted(full(a)))\n elif v.size(full(a)):ui.run('less '+qu
++	oted(full(a)))\n else:ui.msg='empty file'\ndef step(a,b):\n if v.exists(b)and(v.isdir(b)or not ui.yes('Replace '+b.split('/')[-1]+'?')):\n  if v.isdir(b):ui.msg='that name is a folder'\n  return\n ui.run(a+' '+quoted(full(names[i]))+' '+quoted(b))\n\ndef more(d):\n
++	 a=['New file','New folder']\n if d is not None:\n  a=['Edit','Copy to...','Rename or move...','Delete']+a\n  if v.isdir(full(d)):a.pop(0)\n c,b=ui.choose(a,0,d or p)\n if c!='enter':return\n b=a[b]\n if b=='Edit':ui.run('edit '+quoted(full(d)))\n elif b=='Delete'
++	:\n  if ui.yes('Delete '+d+'?'):ui.run('rm -r '+quoted(full(d)))\n else:\n  e=ui.ask(b.replace('...','')+': ',d if b[:1]in'CR'else'')\n  if e:\n   e=e if e[:1]in'/~'else full(e);e=sh.resolve(e)\n   if b=='New folder':ui.run('mkdir '+quoted(e))\n   elif b=='New fi
++	le':ui.run('edit '+quoted(e))\n   else:step('cp -r'if b[0]=='C'else'mv',e)\n\ni=0\nwhile True:\n names,rows=listing();ui.title=p;k,i=ui.choose(rows,i,'ENTER open  > more  < up','clear left right');n=names[i]if names else None\n if k=='clear':break\n if k=='left':
++	old=p.split('/')[-1];p=p[:p.rfind('/')]or'/';names=listing()[0];i=names.index(old)if old in names else 0\n elif k=='right':more(n)\n elif v.isdir(full(n)):p=full(n);i=0\n else:open_(n)\n\nui.close()\n
+F	/usr/share/applications/files.desktop	44	5757-ef7
++	Name=Files\nExec=files\nIcon=oy57a8w8ak8y5eqh\n
+END	5	3a11-fdcd
