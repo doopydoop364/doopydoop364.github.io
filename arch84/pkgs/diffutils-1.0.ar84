@@ -1,0 +1,30 @@
+AR84 1
+name diffutils
+version 1.0
+desc diff and cmp: what is different between two files
+depends arch84>=0.0.8
+groups base-extra
+needs 25000
+D	/usr/bin
+F	/usr/bin/cmp	779	7dda-cf52
++	#!/usr/bin/python\n# cmp [-s] FILE1 FILE2: the first place where they differ\no, r = options("s")\nif len(r) != 2:\n    sh.err("usage: cmp [-s] FILE1 FILE2")\n    exit(2)\na = text(r[0])\nb = text(r[1])\nif a is None or b is None:\n    exit(2)\nif a == b:\n    exit(0
++	)\nif "s" not in o:\n    n = min(len(a), len(b))\n    i = 0\n    while i < n and a[i] == b[i]:\n        i += 1\n    ln = a[:i].count("\\n")\n    if i < n:\n        print("%s %s differ: byte %d, line %d" % (r[0], r[1], len(a[:i].encode()) + 1, ln + 1))\n    else:\n   
++	     s = a if len(a) < len(b) else b\n        k = len(s.encode())\n        sh.err("cmp: EOF on " + r[0 if s is a else 1] + (" which is empty" if not k else " after byte %d, " % k\n               + ("line %d" % ln if s[-1] == "\\n" else "in line %d" % (ln + 1))
++	))\nexit(1)\n
+F	/usr/bin/diff	3769	e28c-7103
++	#!/usr/bin/python\n# diff [-u] [-q] FILE1 FILE2: what changed between two files\no, r = options("uqU:", "diff [-u] [-q] FILE1 FILE2")\nif len(r) != 2:\n    sh.err("usage: diff [-u] [-q] FILE1 FILE2")\n    exit(2)\na = list(lines(r[0]))\nb = list(lines(r[1]))\nif _
++	bad[0]:\n    exit(2)\n\n\ndef script(a, b):\n    # Myers: the shortest list of changes -> [(line in a, count, line in b, count)]\n    p = 0\n    while p < len(a) and p < len(b) and a[p] == b[p]:\n        p += 1\n    n = len(a) - p\n    m = len(b) - p\n    while n and
++	 m and a[p + n - 1] == b[p + m - 1]:\n        n -= 1\n        m -= 1\n    v = {1: 0}\n    tr = []\n    d = 0\n    while True:\n        tr.append(dict(v))\n        for k in range(-d, d + 1, 2):\n            x = v[k + 1] if k == -d or k != d and v[k - 1] < v[k + 1] e
++	lse v[k - 1] + 1\n            while x < n and x - k < m and a[p + x] == b[p + x - k]:\n                x += 1\n            v[k] = x\n            if x >= n and x - k >= m:\n                break\n        else:\n            d += 1\n            sh.poll()\n            
++	continue\n        break\n    gone = set()\n    new = set()\n    x, y = n, m\n    while d:\n        v = tr[d]\n        k = x - y\n        down = k == -d or k != d and v[k - 1] < v[k + 1]\n        px = v[k + 1 if down else k - 1]\n        py = px - (k + 1 if down else
++	 k - 1)\n        if down:\n            new.add(p + py)\n        else:\n            gone.add(p + px)\n        x, y = px, py\n        d -= 1\n    # each group of changes as far down as it goes (as GNU diff writes them)\n    for s, t in ((gone, a), (new, b)):\n       
++	 i = len(t) - 1\n        while i >= 0:\n            if i in s:\n                e = i\n                while i - 1 in s:\n                    i -= 1\n                while e + 1 < len(t) and e + 1 not in s and t[i] == t[e + 1]:\n                    s.remove(i)\n  
++	                  s.add(e + 1)\n                    i += 1\n                    e += 1\n                    while e + 1 in s:\n                        e += 1\n                while i - 1 in s:\n                    i -= 1\n            i -= 1\n    out = []\n    i = j
++	 = 0\n    while i < len(a) or j < len(b):\n        if i in gone or j in new:\n            i0, j0 = i, j\n            while i in gone:\n                i += 1\n            while j in new:\n                j += 1\n            out.append((i0, i - i0, j0, j - j0))\n   
++	     else:\n            i += 1\n            j += 1\n    return out\n\n\ns = script(a, b) if a != b else []\nif not s:\n    exit(0)\nif "q" in o:\n    print("Files " + r[0] + " and " + r[1] + " differ")\nelif "u" in o or "U" in o:\n    c = int(o.get("U", 3))\n    print(
++	"--- " + r[0] + "\\n+++ " + r[1])\n    while s:\n        h = [s.pop(0)]\n        while s and s[0][0] - (h[-1][0] + h[-1][1]) <= 2 * c:\n            h.append(s.pop(0))\n        i = max(0, h[0][0] - c)\n        j = i + h[0][2] - h[0][0]\n        e = min(len(a), h[-1
++	][0] + h[-1][1] + c)\n        f = e + h[-1][2] + h[-1][3] - h[-1][0] - h[-1][1]\n\n        def at(x, n):\n            return str(x + (n > 0)) + ("" if n == 1 else "," + str(n))\n        print("@@ -" + at(i, e - i) + " +" + at(j, f - j) + " @@")\n        for p, n
++	, q, m in h:\n            for x in range(i, p):\n                print(" " + a[x])\n            for x in range(p, p + n):\n                print("-" + a[x])\n            for x in range(q, q + m):\n                print("+" + b[x])\n            i = p + n\n        f
++	or x in range(i, e):\n            print(" " + a[x])\nelse:\n    def at(x, n):\n        return str(x + 1) + ("," + str(x + n) if n > 1 else "") if n else str(x)\n    for p, n, q, m in s:\n        print(at(p, n) + ("c" if n and m else "d" if n else "a") + at(q, m)
++	)\n        for x in range(p, p + n):\n            print("< " + a[x])\n        if n and m:\n            print("---")\n        for x in range(q, q + m):\n            print("> " + b[x])\nexit(1)\n
+END	3	b746-fd76

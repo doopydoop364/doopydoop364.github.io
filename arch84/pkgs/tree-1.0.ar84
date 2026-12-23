@@ -1,0 +1,14 @@
+AR84 1
+name tree
+version 1.0
+desc tree: folders and files as a tree
+depends arch84>=0.0.8
+groups base-extra
+needs 18000
+D	/usr/bin
+F	/usr/bin/tree	902	2656-e95e
++	#!/usr/bin/python\n# tree [-a] [-d] [-L N] [DIR...]: folders as a tree\no, r = options("adL:")\nv = sh.vfs\nn = [0, 0]\ntop = int(o.get("L", 99))\n\n\ndef walk(p, pre, k):\n    a = [x for x in v.listdir(p) if ("a" in o or x[0] != ".") and ("d" not in o or v.isdir(p
++	.rstrip("/") + "/" + x))]\n    for i in range(len(a)):\n        q = p.rstrip("/") + "/" + a[i]\n        d = v.isdir(q)\n        n[d] += 1\n        end = i == len(a) - 1\n        print(pre + ("`-- " if end else "|-- ") + a[i])\n        if d and k < top:\n          
++	  sh.poll()\n            walk(q, pre + ("    " if end else "|   "), k + 1)\n\n\nfor d in r or ["."]:\n    q = sh.resolve(d)\n    if not v.isdir(q):\n        print(d + "  [error opening dir]")\n        _bad[0] = 2\n        continue\n    print(d)\n    walk(q, "", 1)\npr
++	int("\\n%d director%s" % (n[1], "y" if n[1] == 1 else "ies") + ("" if "d" in o else ", %d file%s" % (n[0], "" if n[0] == 1 else "s")))\n
+END	2	3899-3326

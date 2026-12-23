@@ -1,0 +1,21 @@
+AR84 1
+name snake
+version 1.0
+desc Snake: arrows steer, CLEAR quits, the best score is kept
+depends arch84>=0.0.7
+groups games
+needs 30000
+D	/usr/bin
+F	/usr/bin/snake	2609	371b-9d06
++	#!/usr/bin/python\n# snake [SPEED 1-9]: arrows steer, CLEAR quits\nimport gc\nfrom random import getrandbits, seed\nfrom time import sleep\nfrom A84FS import now_ms\nt = sh.term\nif not hasattr(t, "td"):\n    print("snake: needs the calculator's colour screen")\n  
++	  raise SystemExit(1)\nW, H, C = 32, 19, 10\ntd = t.td\nkey = t.ti.get_key\nspeed = int(argv[1]) if len(argv) > 1 and argv[1].isdigit() else 5\nwait = max(0, 10 - speed) * 0.02\nbest = 0\nF = "/home/evo/.snake"\nif sh.vfs.isfile(F):\n    s = sh.vfs.read(F).strip()\n
++	    best = int(s) if s.isdigit() else 0\n\nseed(now_ms() or 1)\n\n\ndef randint(a, b):\n    # (the calculator's random is sure to have getrandbits)\n    return a + getrandbits(16) % (b - a + 1)\n\n\ndef box(x, y, c):\n    td.set_color(c[0], c[1], c[2])\n    td.fill_re
++	ct(x * C, y * C + 18, C - 1, C - 1)\n\n\ndef head(n):\n    td.set_color(0, 0, 0)\n    td.fill_rect(0, 0, 320, 17)\n    td.set_color(0, 200, 0)\n    td.draw_text(0, 18, "score " + str(n) + "  best " + str(best))\n\n\ndef food(body):\n    while True:\n        f = (randi
++	nt(0, W - 1), randint(0, H - 1))\n        if f not in body:\n            return f\n\n\ndef game():\n    t.reset()\n    td.set_color(60, 60, 60)\n    td.fill_rect(0, 17, 320, 1)\n    body = [(8, 9), (7, 9), (6, 9)]\n    dx, dy = 1, 0\n    for b in body:\n        box(b[
++	0], b[1], (0, 200, 0))\n    f = food(body)\n    box(f[0], f[1], (235, 60, 60))\n    n = 0\n    head(n)\n    while True:\n        k = key(0)\n        if k == 45:\n            return n, True\n        if k == 24 and dx == 0:\n            dx, dy = -1, 0\n        elif k =
++	= 26 and dx == 0:\n            dx, dy = 1, 0\n        elif k == 25 and dy == 0:\n            dx, dy = 0, -1\n        elif k == 34 and dy == 0:\n            dx, dy = 0, 1\n        p = (body[0][0] + dx, body[0][1] + dy)\n        if not (0 <= p[0] < W and 0 <= p[1] 
++	< H) or p in body[:-1]:\n            return n, False\n        body.insert(0, p)\n        if p == f:\n            n += 1\n            head(n)\n            f = food(body)\n            box(f[0], f[1], (235, 60, 60))\n        else:\n            q = body.pop()\n         
++	   if q != p:\n                box(q[0], q[1], (0, 0, 0))\n        box(p[0], p[1], (0, 230, 0))\n        if wait:\n            sleep(wait)\n\n\nwhile True:\n    gc.collect()\n    n, quit = game()\n    if n > best:\n        best = n\n        sh.vfs.write(F, str(n) + "\\
++	n")\n    if quit:\n        break\n    td.set_color(230, 200, 0)\n    td.draw_text(40, 110, "GAME OVER   score " + str(n))\n    td.draw_text(40, 130, "ENTER again, CLEAR quit")\n    k = 0\n    while k != 105 and k != 45:\n        k = key(1)\n    if k == 45:\n        
++	break\nt.reset()\nprint("score", n, " best", best)\n
+END	2	269f-29e2

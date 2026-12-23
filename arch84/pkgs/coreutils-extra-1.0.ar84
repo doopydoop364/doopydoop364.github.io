@@ -1,0 +1,62 @@
+AR84 1
+name coreutils-extra
+version 1.0
+desc comm expand factor fold id join mktemp nproc paste realpath shuf split tac truncate tsort
+depends arch84>=0.0.8
+groups base-extra
+needs 20000
+D	/usr/bin
+F	/usr/bin/comm	651	6e9-a464
++	#!/usr/bin/python\n# comm [-123] FILE1 FILE2: sorted files: only in 1, only in 2, in both\no, r = options("123")\nif len(r) != 2:\n    sh.err("usage: comm [-123] FILE1 FILE2")\n    exit(1)\na = list(lines(r[0]))\nb = list(lines(r[1]))\nt2 = "" if "1" in o else "\\t
++	"\nt3 = t2 + ("" if "2" in o else "\\t")\ni = j = 0\nwhile i < len(a) or j < len(b):\n    if j >= len(b) or i < len(a) and a[i] < b[j]:\n        if "1" not in o:\n            print(a[i])\n        i += 1\n    elif i >= len(a) or b[j] < a[i]:\n        if "2" not in o:
++	\n            print(t2 + b[j])\n        j += 1\n    else:\n        if "3" not in o:\n            print(t3 + a[i])\n        i += 1\n        j += 1\n
+F	/usr/bin/expand	282	d5f-4943
++	#!/usr/bin/python\n# expand [-t N] [FILE...]: tabs become spaces\no, r = options("t:")\nn = int(o.get("t", 8))\nfor f in r or ["-"]:\n    for ln in lines(f):\n        w = ln.split("\\t")\n        t = w.pop(0)\n        for p in w:\n            t += " " * (n - len(t) 
++	% n) + p\n        print(t)\n
+F	/usr/bin/factor	660	95d9-a22e
++	#!/usr/bin/python\n# factor [N...]: prime factors\ndef show(w):\n    try:\n        n = int(w)\n        if n < 0:\n            raise ValueError()\n    except ValueError:\n        sh.err("factor: '" + w + "' is not a valid positive integer")\n        _bad[0] = 1\n    
++	    return\n    t = str(n) + ":"\n    p = 2\n    while p * p <= n:\n        while n % p == 0:\n            t += " " + str(p)\n            n //= p\n        p += 1 if p == 2 else 2\n        if p & 1023 == 1:\n            sh.poll()\n    print(t + (" " + str(n) if n > 1
++	 else ""))\n\n\na = options("")[1]\nif a:\n    for w in a:\n        show(w)\nelse:\n    for ln in lines():\n        for w in ln.split():\n            show(w)\n
+F	/usr/bin/fold	709	fb8f-a36e
++	#!/usr/bin/python\n# fold [-s] [-w N] [FILE...]: long lines in pieces (-s: at spaces)\no, r = options("sw:")\nn = int(o.get("w", 80))\nfor f in r or ["-"]:\n    for ln in lines(f):\n        while True:\n            k = n\n            if "\\t" in ln[:n + 1]:        
++	   # a tab goes to the next column of 8\n                k = c = 0\n                while k < len(ln):\n                    c = c + 8 - c % 8 if ln[k] == "\\t" else c + 1\n                    if c > n and k:\n                        break\n                    k +
++	= 1\n            if len(ln) <= k:\n                break\n            if "s" in o:\n                k = ln.rfind(" ", 0, k) + 1 or k\n            print(ln[:k])\n            ln = ln[k:]\n        print(ln)\n
+F	/usr/bin/id	282	6f21-4f87
++	#!/usr/bin/python\n# id [-u] [-g] [-n]: who you are\no, r = options("ungG")\nu = sh.k.env.get("USER", "evo")\nn = 0 if u == "root" else 1000\nif "u" in o or "g" in o or "G" in o:\n    print(u if "n" in o else n)\nelse:\n    print("uid=%d(%s) gid=%d(%s) groups=%d(%
++	s)" % (n, u, n, u, n, u))\n
+F	/usr/bin/join	1233	94c1-3c96
++	#!/usr/bin/python\n# join [-t C] [-1 N] [-2 N] [-a 1|2] [-v 1|2] FILE1 FILE2: sorted files, joined where a field is equal\no, r = options("t:1:2:a:v:j:")\nif len(r) != 2:\n    sh.err("usage: join [-t C] [-1 N] [-2 N] [-a 1|2] [-v 1|2] FILE1 FILE2")\n    exit(1)
++	\nt = o.get("t")\nc = t or " "\n\n\ndef load(f, n):\n    out = []\n    for ln in lines(f):\n        w = ln.split(t) if t else ln.split()\n        k = w.pop(n - 1) if len(w) >= n else ""\n        out.append((k, w))\n    return out\n\n\na = load(r[0], int(o.get("1", o.get
++	("j", 1))))\nb = load(r[1], int(o.get("2", o.get("j", 1))))\nonly = o.get("v")\nextra = o.get("a", only)\ni = j = 0\nwhile i < len(a) or j < len(b):\n    if j >= len(b) or i < len(a) and a[i][0] < b[j][0]:\n        if extra == "1":\n            print(c.join([a[i][
++	0]] + a[i][1]))\n        i += 1\n    elif i >= len(a) or b[j][0] < a[i][0]:\n        if extra == "2":\n            print(c.join([b[j][0]] + b[j][1]))\n        j += 1\n    else:\n        k = a[i][0]\n        e = j\n        while e < len(b) and b[e][0] == k:\n        
++	    e += 1\n        while i < len(a) and a[i][0] == k:\n            if not only:\n                for q in range(j, e):\n                    print(c.join([k] + a[i][1] + b[q][1]))\n            i += 1\n        j = e\n
+F	/usr/bin/mktemp	498	1e12-996d
++	#!/usr/bin/python\n# mktemp [-d]: a new empty file (folder) in /tmp; prints its name\nfrom random import getrandbits, seed\nfrom A84FS import now_ms\no, r = options("d")\nseed(now_ms() or 1)\nL = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"\nv
++	 = sh.vfs\nif not v.isdir("/tmp"):\n    v.mkdir("/tmp")\nwhile True:\n    p = "/tmp/tmp." + "".join([L[getrandbits(16) % 62] for i in range(10)])\n    if not v.exists(p):\n        break\nif "d" in o:\n    v.mkdir(p)\nelse:\n    v.write(p, "")\nprint(p)\n
+F	/usr/bin/nproc	66	fb2c-16b9
++	#!/usr/bin/python\n# nproc: how many processors there are\nprint(1)\n
+F	/usr/bin/paste	801	2462-c377
++	#!/usr/bin/python\n# paste [-s] [-d CHARS] [FILE...]: lines of files side by side (-s: of one file)\no, r = options("sd:")\nd = o.get("d", "\\t").replace("\\\\t", "\\t").replace("\\\\n", "\\n").replace("\\\\0", "")\nr = r or ["-"]\n\n\ndef glue(a):\n    t = a[0]\n    for i 
++	in range(1, len(a)):\n        t += (d[(i - 1) % len(d)] if d else "") + a[i]\n    print(t)\n\n\nif "s" in o:\n    for f in r:\n        a = list(lines(f))\n        if a:\n            glue(a)\nelse:\n    if "-" in r:\n        same = lines("-")\n    g = [same if f == "-" 
++	else lines(f) for f in r]\n    while True:\n        a = []\n        n = 0\n        for k in g:\n            for ln in k:\n                n += 1\n                a.append(ln)\n                break\n            else:\n                a.append("")\n        if not n:\n 
++	           break\n        glue(a)\n
+F	/usr/bin/realpath	335	321a-5f66
++	#!/usr/bin/python\n# realpath PATH...: the full path\nr = options("")[1]\nif not r:\n    sh.err("realpath: missing operand")\n    exit(1)\nfor p in r:\n    q = sh.resolve(p)\n    k = q[:q.rfind("/")] or "/"\n    if sh.vfs.isdir(k):\n        print(q)\n    else:\n      
++	  sh.err("realpath: " + p + ": No such file or directory")\n        _bad[0] = 1\n
+F	/usr/bin/shuf	491	87d4-8ce8
++	#!/usr/bin/python\n# shuf [-n N] [FILE] | -e WORD... | -i LO-HI: random order\nfrom random import getrandbits, seed\nfrom A84FS import now_ms\no, r = options("n:ei:")\nif "i" in o:\n    lo, hi = o["i"].split("-")\n    a = [str(i) for i in range(int(lo), int(hi) +
++	 1)]\nelif "e" in o:\n    a = r\nelse:\n    a = list(lines(r[0] if r else "-"))\nseed(now_ms() or 1)\nn = min(int(o.get("n", len(a))), len(a))\nwhile n:\n    i = getrandbits(24) % len(a)\n    print(a[i])\n    a[i] = a[-1]\n    a.pop()\n    n -= 1\n
+F	/usr/bin/split	446	e540-7647
++	#!/usr/bin/python\n# split [-l N] [FILE [PREFIX]]: pieces of N lines (1000) in PREFIXaa, PREFIXab ...\no, r = options("l:")\nn = int(o.get("l", 1000))\npre = r[1] if len(r) > 1 else "x"\nk = 0\na = []\n\n\ndef put():\n    global a, k\n    sh.vfs.write(sh.resolve(pre 
++	+ chr(97 + k // 26) + chr(97 + k % 26)), "\\n".join(a) + "\\n")\n    k += 1\n    a = []\n\n\nfor ln in lines(r[0] if r else "-"):\n    a.append(ln)\n    if len(a) == n:\n        put()\nif a:\n    put()\n
+F	/usr/bin/tac	153	361d-2cd8
++	#!/usr/bin/python\n# tac [FILE...]: lines from last to first\nfor f in options("")[1] or ["-"]:\n    a = list(lines(f))\n    while a:\n        print(a.pop())\n
+F	/usr/bin/truncate	356	9a75-6744
++	#!/usr/bin/python\n# truncate -s N FILE...: cut a file to N characters, or fill it up\no, r = options("s:")\nif "s" not in o or not r:\n    sh.err("usage: truncate -s N FILE...")\n    exit(1)\nn = int(o["s"])\nfor f in r:\n    p = sh.resolve(f)\n    t = text(f) if 
++	sh.vfs.exists(p) else ""\n    if t is not None:\n        sh.vfs.write(p, t[:n] + "\\0" * (n - len(t)))\n
+F	/usr/bin/tsort	909	76cf-69f
++	#!/usr/bin/python\n# tsort [FILE]: an order in which every pair "A B" has A before B\nr = options("")[1]\nw = []\nfor ln in lines(r[0] if r else "-"):\n    w += ln.split()\nif len(w) % 2:\n    sh.err("tsort: " + (r[0] if r else "-") + ": input contains an odd num
++	ber of tokens")\n    exit(1)\nnames = []\nfor x in w:\n    if x not in names:\n        names.append(x)\nnames.sort()\nleft = [(w[i], w[i + 1]) for i in range(0, len(w), 2) if w[i] != w[i + 1]]\nready = [n for n in names if not [1 for a, b in left if b == n]]\nseen 
++	= 0\nwhile ready:\n    n = ready.pop(0)\n    print(n)\n    seen += 1\n    hit = []\n    for a, b in left:\n        if a == n and b not in hit:\n            hit.append(b)\n    left = [p for p in left if p[0] != n]\n    hit.reverse()\n    ready += [b for b in hit if no
++	t [1 for p in left if p[1] == b]]\nif seen < len(names):\n    sh.err("tsort: " + (r[0] if r else "-") + ": input contains a loop")\n    exit(1)\n
+END	16	e923-e824

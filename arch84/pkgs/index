@@ -1,6 +1,13 @@
 ARCH84-REPO 1
 ascii	1.0	ascii-1.0.ar84	439	452b-8293		The printable ASCII table: ascii
+cmatrix	1.0	cmatrix-1.0.ar84	1583	f231-c628	arch84>=0.0.7	Falling green letters, any key stops them
+coreutils-extra	1.0	coreutils-extra-1.0.ar84	8985	75a5-ebb1	arch84>=0.0.8	comm expand factor fold id join mktemp nproc paste realpath shuf split tac truncate tsort
 cowfortune	1.0	cowfortune-1.0.ar84	202	f1a9-4224	cowsay fortune	A cow with a saying (depends on cowsay and fortune)
 cowsay	1.0	cowsay-1.0.ar84	360	2de4-5ea1		A talking cow: cowsay "words"
+diffutils	1.0	diffutils-1.0.ar84	4992	ae00-112	arch84>=0.0.8	diff and cmp: what is different between two files
 fortune	1.0	fortune-1.0.ar84	597	9718-c693		Prints a saying: fortune, or fortune N for the Nth one
+hashsums	1.0	hashsums-1.0.ar84	6184	8920-3220	arch84>=0.0.8	base64 cksum md5sum sha256sum
 hello	1.0	hello-1.0.ar84	267	88a5-5791		Prints a greeting: the first package installed over the internet
+snake	1.0	snake-1.0.ar84	2949	e19c-2d3d	arch84>=0.0.7	Snake: arrows steer, CLEAR quits, the best score is kept
+tree	1.0	tree-1.0.ar84	1122	8622-3623	arch84>=0.0.8	tree: folders and files as a tree
+util-linux-extra	1.0	util-linux-extra-1.0.ar84	3799	925d-2668	arch84>=0.0.8	cal column hexdump look

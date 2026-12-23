@@ -1,0 +1,38 @@
+AR84 1
+name hashsums
+version 1.0
+desc base64 cksum md5sum sha256sum
+depends arch84>=0.0.8
+groups base-extra
+needs 22000
+D	/usr/bin
+F	/usr/bin/base64	1111	15e1-136a
++	#!/usr/bin/python\n# base64 [-d] [-w N] [FILE]: encode, -d decode\no, r = options("dw:")\nA = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"\nt = text(r[0] if r else "-")\nif t is None:\n    exit(1)\nif "d" in o:\n    out = bytearray()\n    b = 
++	n = 0\n    for c in t:\n        i = A.find(c)\n        if i >= 0:\n            b = b << 6 & 0xFFFF | i\n            n += 6\n            if n >= 8:\n                n -= 8\n                out.append(b >> n & 255)\n        elif c not in "=\\n":\n            sh.err("ba
++	se64: invalid input")\n            exit(1)\n    try:\n        sh.out(bytes(out).decode())\n    except (UnicodeError, ValueError):\n        sh.err("base64: not text")\n        exit(1)\nelse:\n    b = t.encode()\n    w = int(o.get("w", 76))\n    s = ""\n    for i in ra
++	nge(0, len(b), 3):\n        p = b[i:i + 3]\n        v = int.from_bytes(p + b"\\0" * (3 - len(p)), "big")\n        q = "".join([A[v >> k & 63] for k in (18, 12, 6, 0)])\n        s += q[:len(p) + 1] + "=" * (3 - len(p))\n        while w and len(s) >= w:\n          
++	  print(s[:w])\n            s = s[w:]\n    if s:\n        sh.out(s + ("\\n" if w else ""))\n
+F	/usr/bin/cksum	569	7367-8c88
++	#!/usr/bin/python\n# cksum [FILE...]: checksum (CRC) and size\nT = []\nfor i in range(256):\n    c = i << 24\n    for k in range(8):\n        c = (c << 1 ^ 0x04C11DB7 if c & 0x80000000 else c << 1) & 0xFFFFFFFF\n    T.append(c)\nr = options("")[1]\nfor f in r or ["
++	-"]:\n    t = text(f)\n    if t is None:\n        continue\n    b = t.encode()\n    n = len(b)\n    c = 0\n    for x in b:\n        c = (c << 8 & 0xFFFFFFFF) ^ T[c >> 24 ^ x]\n    k = n\n    while k:\n        c = (c << 8 & 0xFFFFFFFF) ^ T[c >> 24 ^ k & 255]\n        k
++	 >>= 8\n    print(c ^ 0xFFFFFFFF, n, *([f] if r else []))\n
+F	/usr/bin/md5sum	1904	26b5-bede
++	#!/usr/bin/python\n# md5sum [-c] [FILE...]: MD5 of files; -c FILE checks a list of them\nfrom math import sin\nK = [int(abs(sin(i + 1)) * 4294967296) & 0xFFFFFFFF for i in range(64)] if abs(sin(1) - 0.8414709848078965) < 1e-15 else None\nS = (7, 12, 17, 22, 5,
++	 9, 14, 20, 4, 11, 16, 23, 6, 10, 15, 21)\nM = 0xFFFFFFFF\n\n\ndef digest(b):\n    n = len(b)\n    b = b + b"\\x80" + b"\\0" * ((55 - n) % 64) + (n * 8).to_bytes(8, "little")\n    h = [0x67452301, 0xEFCDAB89, 0x98BADCFE, 0x10325476]\n    for o in range(0, len(b), 64
++	):\n        w = [int.from_bytes(b[o + i:o + i + 4], "little") for i in range(0, 64, 4)]\n        a, x, c, d = h\n        for i in range(64):\n            if i < 16:\n                f = x & c | ~x & d\n                g = i\n            elif i < 32:\n             
++	   f = d & x | ~d & c\n                g = 5 * i + 1 & 15\n            elif i < 48:\n                f = x ^ c ^ d\n                g = 3 * i + 5 & 15\n            else:\n                f = c ^ (x | ~d & M)\n                g = 7 * i & 15\n            f = (f & M)
++	 + a + K[i] + w[g] & M\n            s = S[(i >> 4) * 4 + (i & 3)]\n            a, d, c, x = d, c, x, x + (f << s | f >> 32 - s) & M\n        h = [h[0] + a & M, h[1] + x & M, h[2] + c & M, h[3] + d & M]\n        sh.poll()\n    return "".join(["%02x" % y for v in
++	 h for y in v.to_bytes(4, "little")])\n\n\no, r = options("c")\nme = argv[0].split("/")[-1]\nif "c" in o:\n    bad = 0\n    for ln in lines(r[0] if r else "-"):\n        k = ln.find("  ")\n        f = ln[k + 2:]\n        t = text(f)\n        ok = t is not None and di
++	gest(t.encode()) == ln[:k]\n        print(f + (": OK" if ok else ": FAILED"))\n        bad += not ok\n    if bad:\n        sh.err(me + ": WARNING: " + str(bad) + " computed checksum" + ("s" if bad > 1 else "") + " did NOT match")\n        exit(1)\nelse:\n    for 
++	f in r or ["-"]:\n        t = text(f)\n        if t is not None:\n            print(digest(t.encode()) + "  " + f)\n
+F	/usr/bin/sha256sum	2052	ad6e-ed55
++	#!/usr/bin/python\n# sha256sum [-c] [FILE...]: SHA-256 of files; -c FILE checks a list of them\nM = 0xFFFFFFFF\nP = []\ni = 2\nwhile len(P) < 64:\n    if not [1 for p in P if i % p == 0]:\n        P.append(i)\n    i += 1\n\n\ndef root(p, k):\n    # the first 32 bits a
++	fter the point of the k-th root of p\n    lo, hi = 0, 1 << 40\n    while hi - lo > 1:\n        m = lo + hi >> 1\n        if m ** k <= p << 32 * k:\n            lo = m\n        else:\n            hi = m\n    return lo & M\n\n\nK = [root(p, 3) for p in P]\n\n\ndef digest(
++	b):\n    n = len(b)\n    b = b + b"\\x80" + b"\\0" * ((55 - n) % 64) + (n * 8).to_bytes(8, "big")\n    h = [root(p, 2) for p in P[:8]]\n\n    def r(x, n):\n        return x >> n | x << 32 - n & M\n    for o in range(0, len(b), 64):\n        w = [int.from_bytes(b[o +
++	 i:o + i + 4], "big") for i in range(0, 64, 4)]\n        a, x, c, d, e, f, g, z = h\n        for i in range(64):\n            if i > 15:\n                s = w[i - 15 & 15]\n                t = w[i - 2 & 15]\n                w[i & 15] = w[i & 15] + (r(s, 7) ^ r(
++	s, 18) ^ s >> 3) + w[i - 7 & 15] + (r(t, 17) ^ r(t, 19) ^ t >> 10) & M\n            t = z + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + (e & f ^ ~e & g) + K[i] + w[i & 15]\n            s = (r(a, 2) ^ r(a, 13) ^ r(a, 22)) + (a & x ^ a & c ^ x & c)\n            z, g, f, 
++	e, d, c, x, a = g, f, e, d + t & M, c, x, a, t + s & M\n        h = [p + q & M for p, q in zip(h, (a, x, c, d, e, f, g, z))]\n        sh.poll()\n    return "".join(["%08x" % v for v in h])\n\n\no, r = options("c")\nme = argv[0].split("/")[-1]\nif "c" in o:\n    bad
++	 = 0\n    for ln in lines(r[0] if r else "-"):\n        k = ln.find("  ")\n        f = ln[k + 2:]\n        t = text(f)\n        ok = t is not None and digest(t.encode()) == ln[:k]\n        print(f + (": OK" if ok else ": FAILED"))\n        bad += not ok\n    if ba
++	d:\n        sh.err(me + ": WARNING: " + str(bad) + " computed checksum" + ("s" if bad > 1 else "") + " did NOT match")\n        exit(1)\nelse:\n    for f in r or ["-"]:\n        t = text(f)\n        if t is not None:\n            print(digest(t.encode()) + "  " +
++	 f)\n
+END	5	8056-2ec7
