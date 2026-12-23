@@ -1,11 +1,13 @@
 AR84 1
 name notes
-version 1.0
+version 1.1
 desc notes and todo: short texts, and a list to tick off
 depends arch84>=0.0.8
 groups apps
 needs 22000
 D	/usr/bin
+D	/usr/share
+D	/usr/share/applications
 F	/usr/bin/notes	1821	ce59-e22a
 +	#!/usr/bin/python\n# notes [WORD]: short texts in ~/notes; with WORD only those that contain it. todo: a list to tick off\nfrom A84TK import App, quoted\nv = sh.vfs\nD = sh.resolve("~/notes")\nif not v.isdir(D):\n    v.mkdir(D)\nword = " ".join(argv[1:]).lower()\n
 +	ui = App(sh, "Notes" + (": " + word if word else ""))\n\n\ndef first(n):\n    for ln in v.lines(D + "/" + n):\n        if ln.strip():\n            return ln.strip()\n    return "(empty)"\n\n\ndef found(n):\n    if word in n.lower():\n        return True\n    for ln in 
@@ -22,4 +24,8 @@ F	/usr/bin/todo	1535	3eba-9d6f
 +	  sh.err("usage: todo [add TEXT | done N | rm N]")\n    exit(1)\nui = App(sh, "To do")\nif c or not ui.ok():\n    for i in range(len(a)):\n        print("%2d [%s] %s" % (i + 1, "x" if a[i][:1] == "x" else " ", a[i][2:]))\n    exit(0)\ni = 0\nold = list(a)\nwhile Tr
 +	ue:\n    rows = [("[x] " + x[2:], "d") if x[:1] == "x" else ("[ ] " + x[2:], "w") for x in a] + [("+ new", "g")]\n    k, i = ui.choose(rows, i, "ENTER done  < delete  CLEAR quit", "clear left")\n    if k == "clear":\n        break\n    if i == len(a):\n        w
 +	 = ui.ask("To do: ") if k == "enter" else None\n        if w and w.strip():\n            a.append("- " + w.strip())\n            i += 1\n    elif k == "enter":\n        tick(i)\n    elif ui.yes("Delete it?"):\n        a.pop(i)\nif a != old:\n    save()\nui.close()\n
-END	3	5e1f-23db
+F	/usr/share/applications/notes.desktop	54	76d-1220
++	Name=Notes\nExec=notes\nIcon=yw53qub79m2b7dm2b7hm2b7lg2\n
+F	/usr/share/applications/todo.desktop	62	927d-1434
++	Name=Todo\nExec=todo\nIcon=nw53qug7944bd9f3g7h44bdhf3d7p44ddpf3\n
+END	7	e415-7e9c

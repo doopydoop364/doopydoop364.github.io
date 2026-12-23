@@ -1,11 +1,13 @@
 AR84 1
 name calc
-version 1.0
+version 1.1
 desc calc: exact fractions, variables, 2pi, 5!, sin 30
 depends arch84>=0.0.8
 groups apps
 needs 25000
 D	/usr/bin
+D	/usr/share
+D	/usr/share/applications
 F	/usr/bin/calc	8641	7757-b221
 +	#!/usr/bin/python\n# calc [EXPRESSION]: exact fractions, variables, ans. Without an expression: type one after the other.\n# 1/3+1/6   2pi   3(4+5)   5!   2^-3   x=7   sqrt 2   sin(30)   deg   rad   50%\nimport math\nv = sh.vfs\nF = sh.resolve("~/.calc")\nV = {"
 +	ans": (0, 1)}\ndeg = [False]\n\n\nclass Bad(Exception):\n    pass\n\n\ndef gcd(a, b):\n    while b:\n        a, b = b, a % b\n    return a\n\n\ndef fr(a, b):\n    # a value is (numerator, denominator) or a float\n    if b == 0:\n        raise Bad("divide by zero")\n    g = 
@@ -41,4 +43,6 @@ F	/usr/bin/calc	8641	7757-b221
 +	(s):\n    try:\n        print(answer(s))\n        return 0\n    except Bad as e:\n        sh.err("calc: " + str(e))\n        return 1\n\n\nif len(argv) > 1:\n    st = one(" ".join(argv[1:]))\n    if not st:\n        save()\n    exit(st)\nif sh.stdin is not None:\n    for
 +	 ln in lines():\n        if ln.strip():\n            _bad[0] = one(ln) or _bad[0]\n    exit(0)\nprint("calc: " + ("degrees" if deg[0] else "radians") + ", CLEAR on an empty line leaves")\nwhile True:\n    ln = sh.ask("> ")\n    if ln is None or ln.strip() in ("ex
 +	it", "quit"):\n        break\n    if ln.strip():\n        # an operator first goes on with the last answer\n        one("ans" + ln if ln.strip()[0] in "+*/^" else ln)\n        sh.flush_out()\nsave()\n
-END	2	4657-cfd1
+F	/usr/share/applications/calc.desktop	67	f9cb-15f8
++	Name=Calc\nExec=calc\nIcon=dk54qage6h6w5h66wfh66oph66w5q66wfq66opq66\n
+END	5	7ba5-728

@@ -1,0 +1,82 @@
+AR84 1
+name quest
+version 1.0
+desc learn Linux: 24 levels, each solved with real commands
+depends arch84>=0.0.8
+groups education
+needs 12000
+D	/usr/bin
+D	/usr/share
+D	/usr/share/applications
+D	/usr/share/quest
+F	/usr/bin/quest	1325	e242-933b
++	# learn Linux: /usr/share/quest/1 ... each has N name, T text, H hint, S what prepares it, C the check.\n# No if, no !, no functions: those need 25 KB more memory.\n# The level is written down last: when memory runs out before, quest can simply be typed agai
++	n\nall=24\nn=0\nnew=\ntest -f ~/.quest && read n < ~/.quest || test ! -f ~/.quest || exit 1\nmkdir -p ~/quest\ncd ~/quest\ntest $n -gt 0 && test $n -le $all && . /usr/share/quest/$n\ntest "$1" = hint && echo "$H" && exit\ntest "$1" = reset && new=1\ntest -z "$1" && 
++	test $n = 0 && new=1 && echo -e "Welcome! You learn Linux by using it.\\nEverything happens in ~/quest.\\n"\ntest -z "$1$new" && test $n -le $all && eval "$C" && new=$((n + 1)) && echo -e "\\e[1;32mSolved!\\e[0m\\n"\ntest -z "$1$new" && test $n -le $all && echo -
++	e "Not solved yet.\\n"\ntest -n "$1" && test "$1" -ge 1 2> /dev/null && test $1 -le $n && test $1 -le $all && new=$1\ntest -n "$1" && test -z "$new" && echo "usage: quest [hint | LEVEL | reset]" >&2 && exit 1\nS=\ntest -n "$new" && n=$new && test $n -le $all &&
++	 . /usr/share/quest/$n && eval "$S"\ntest -n "$new" && echo $n > ~/.quest\ntest $n -gt $all && echo -e "You finished all $all levels.\\nYou know Linux now. Really:\\nthese commands work everywhere." && exit\necho -e "\\e[1;36mLevel $n/$all: $N\\e[0m"\necho "$T"\nec
++	ho "(solved? type quest. Stuck? quest hint)"\n
+F	/usr/share/applications/quest.desktop	54	127e-12b9
++	Name=Quest\nExec=quest\nIcon=mwa6g4wma48wgia4wgi48wgt44\n
+F	/usr/share/quest/1	223	ee59-4738
++	N='Where am I?'\nT='Go to the folder: cd ~/quest\npwd prints where you are.\nCOMMAND > FILE writes what a\ncommand prints into a file.\nWrite where you are into: here'\nH='cd ~/quest\npwd > here'\nC='test "$(cat here)" = "$(pwd)"'\n
+F	/usr/share/quest/10	275	aeb5-588a
++	N='Search'\nT='grep WORD FILE prints the lines\nwith WORD, grep -c counts them.\nHow many lines of mine have\ngold? Write it into: count'\nH='grep -c gold mine > count'\nS='printf '\\''rock 1\\nrock 2\\ngold 3\\nrock 4\\nrock 5\\ngold 6\\nrock 7\\n'\\'' > mine'\nC='test "
++	$(cat count)" = 2'\n
+F	/usr/share/quest/11	327	f984-6a9f
++	N='Wildcards'\nT='* stands for any letters: *.txt\nis every name with .txt at its\nend.\nCopy all .map files into maps.'\nH='cp *.map maps'\nS='mkdir -p maps; echo n > north.map; echo s > south.map; echo e > east.map; touch a.txt'\nC='test -f maps/north.map && te
++	st -f maps/south.map && test -f maps/east.map && test ! -e maps/a.txt'\n
+F	/usr/share/quest/12	167	f732-358e
++	N='Your name'\nT='X=5 makes a variable, $X is what\nit holds. export X=5 also tells\nother programs.\nExport HERO with your name.'\nH='export HERO=ann'\nC='test -n "$HERO"'\n
+F	/usr/share/quest/13	158	74b9-2ac1
++	N='Sums'\nT='$((2 + 3)) is 5, and $(COMMAND)\nis what a command prints.\nWrite 123 times 45 into: sum'\nH='echo $((123 * 45)) > sum'\nC='test "$(cat sum)" = 5535'\n
+F	/usr/share/quest/14	301	d9b7-5d1f
++	N='Who may?'\nT='Each file says who may read (r),\nwrite (w) and run (x) it:\nls -l shows it. chmod +x FILE\nmakes it a program.\nMake door a program and run it:\n./door > said'\nH='chmod +x door; ./door > said'\nS='echo '\\''echo open'\\'' > door; chmod 644 door'\nC
++	='test -x door && test "$(cat said)" = open'\n
+F	/usr/share/quest/15	243	498e-4d31
++	N='Shortcuts'\nT='ln -s TARGET NAME makes a link:\nanother name for a place.\nMake gem a link to\nfar/far/away/gem'\nH='ln -s far/far/away/gem gem'\nS='mkdir -p far/far/away; echo ruby > far/far/away/gem'\nC='test -L gem && test "$(cat gem)" = ruby'\n
+F	/usr/share/quest/16	256	90da-4d2a
++	N='Again and again'\nT='for i in 1 2 3; do COMMAND; done\nruns a command for each word.\nseq 9 counts from 1 to 9.\nMake the folders day1 to day9.'\nH='for i in $(seq 9); do mkdir day$i; done'\nC='test -d day1 && test -d day4 && test -d day9 && test ! -e day10'\n
+F	/usr/share/quest/17	308	dde8-5e4e
++	N='Your own command'\nT='edit FILE opens the editor. (Or\necho '\\''...'\\'' > FILE)\n$1 is the 1st word after a\nscript'\\''s name.\nWrite a script greet, so that\nsh greet ann prints: Hello ann'\nH='echo '\\''echo Hello $1'\\'' > greet'\nC='test "$(sh greet ann)" = "
++	Hello ann" && test "$(sh greet bob)" = "Hello bob"'\n
+F	/usr/share/quest/18	287	e3e1-5a01
++	N='Change words'\nT='sed '\\''s/OLD/NEW/g'\\'' FILE prints a\nfile with other words.\nMake every cat a dog and write\nit into: dogs'\nH='sed '\\''s/cat/dog/g'\\'' pets > dogs'\nS='printf '\\''my cat\\nyour cat and his cat\\n'\\'' > pets'\nC='test "$(echo $(cat dogs))" = 
++	"my dog your dog and his dog"'\n
+F	/usr/share/quest/19	294	5ea0-5a98
++	N='Columns'\nT='awk '\\''{print $2}'\\'' prints the\n2nd word of a line. It can add:\n{s += $2} END {print s}\nHow many coins are there in all?\nWrite it into: total'\nH='awk '\\''{s += $2} END {print s}'\\'' coins > total'\nS='printf '\\''ann 5\\nbob 12\\neve 30\\n'\\'' 
++	> coins'\nC='test "$(cat total)" = 47'\n
+F	/usr/share/quest/2	303	7167-6360
++	N='Look around'\nT='ls FOLDER lists a folder.\nNames that begin with a dot are\nhidden: ls -a shows them too.\nWrite the name of the hidden\nfile in cave into: found'\nH='ls -a cave\necho NAME > found'\nS='mkdir -p cave; echo gold > cave/.treasure; touch cave/rock
++	 cave/bat'\nC='test "$(cat found)" = .treasure'\n
+F	/usr/share/quest/20	332	bce2-6480
++	N='The maze'\nT='find FOLDER -name '\\''*.txt'\\'' looks\nin all folders below.\nSomewhere in maze is a .gem.\nMove it here: ~/quest/x.gem'\nH='find maze -name '\\''*.gem'\\''\nmv maze/2/3/x.gem .'\nS='mkdir -p maze/1/1 maze/1/2 maze/2/1 maze/2/3 maze/3/1 maze/3/2; e
++	cho emerald > maze/2/3/x.gem'\nC='test -f x.gem && test ! -e maze/2/3/x.gem'\n
+F	/usr/share/quest/21	376	bc9b-71f1
++	N='If'\nT='if test $1 -gt 10; then echo big\nelse echo small; fi\ndecides. (-gt: greater than)\nWrite a script size with this\nand try it with two numbers:\nsh size 40 > a; sh size 7 > b'\nH='echo '\\''if test $1 -gt 10; then echo big; else echo small; fi'\\'' > si
++	ze\nsh size 40 > a; sh size 7 > b'\nS='rm -f a b'\nC='grep -q if size && test "$(cat a)" = big && test "$(cat b)" = small'\n
+F	/usr/share/quest/22	266	99d1-52e3
++	N='Cut'\nT='cut -d: -f1 FILE cuts lines at\neach : and prints the 1st part.\nWrite the homes (the 4th part)\ninto: homes'\nH='cut -d: -f4 users > homes'\nS='printf '\\''root:x:0:/root\\nevo:x:1000:/home/evo\\n'\\'' > users'\nC='test "$(echo $(cat homes))" = "/root /h
++	ome/evo"'\n
+F	/usr/share/quest/23	220	1d8e-481e
++	N='Help yourself'\nT='man COMMAND explains a command:\nthe most useful one of all.\nWhich option of ls sorts by\nsize? Write only its letter\ninto: letter'\nH='man ls'\nC='test "$(cat letter)" = S || test "$(cat letter)" = -S'\n
+F	/usr/share/quest/24	332	ffbb-632e
++	N='The secret'\nT='tr '\\''a-c'\\'' '\\''x-z'\\'' swaps letters.\nsecret is in ROT13: every letter\nmoved by 13. Turn it back with\ntr '\\''A-Za-z'\\'' '\\''N-ZA-Mn-za-m'\\''\nand write it into: answer'\nH='tr '\\''A-Za-z'\\'' '\\''N-ZA-Mn-za-m'\\'' < secret > answer'\nS='ec
++	ho '\\''Yvahk vf sha'\\'' > secret'\nC='test "$(cat answer)" = "Linux is fun"'\n
+F	/usr/share/quest/3	222	ce5f-45a5
++	N='Read and copy'\nT='cat FILE prints a file.\ncp FROM TO copies it.\nRead scroll, then copy it to\nbackup.'\nH='cp scroll backup'\nS='echo '\\''The dragon sleeps at noon.'\\'' > scroll'\nC='test "$(cat backup)" = "$(cat scroll)"'\n
+F	/usr/share/quest/4	158	5c84-352d
++	N='Build'\nT='mkdir makes a folder, mkdir -p\nall folders of a path at once.\nBuild castle/tower/top'\nH='mkdir -p castle/tower/top'\nC='test -d castle/tower/top'\n
+F	/usr/share/quest/5	181	b381-39a6
++	N='Move'\nT='mv FROM TO moves a file, or\ngives it another name.\nMove key into castle.'\nH='mv key castle'\nS='mkdir -p castle; echo iron > key'\nC='test -f castle/key && test ! -e key'\n
+F	/usr/share/quest/6	210	63e6-446a
++	N='Remove'\nT='rm removes a file, rm -r a\nfolder with all in it. There is\nno way back: look twice!\nRemove the folder web.'\nH='rm -r web'\nS='mkdir -p web/deep; touch web/spider web/deep/spider'\nC='test ! -e web'\n
+F	/usr/share/quest/7	214	c3ca-4357
++	N='One more line'\nT='> replaces a file, >> adds to\nits end. guests has two names.\nAdd a third: eve'\nH='echo eve >> guests'\nS='echo ann > guests; echo bob >> guests'\nC='test "$(echo $(cat guests))" = "ann bob eve"'\n
+F	/usr/share/quest/8	287	fe2d-5c3d
++	N='Heads and tails'\nT='head -n 3 prints the first 3\nlines, tail -n 1 the last one.\nA | B gives what A prints to B.\nWrite only the 3rd line of song\ninto: third'\nH='head -n 3 song | tail -n 1 > third'\nS='printf '\\''one\\ntwo\\nthree\\nfour\\nfive\\n'\\'' > song'\nC
++	='test "$(cat third)" = three'\n
+F	/usr/share/quest/9	268	2641-5941
++	N='In order'\nT='sort sorts lines. uniq drops\nrepeated neighbours.\n(sort -u does both.)\nWrite every name once, sorted,\ninto: list'\nH='sort names | uniq > list'\nS='printf '\\''zoe\\nann\\nbob\\nann\\nzoe\\nmax\\n'\\'' > names'\nC='test "$(echo $(cat list))" = "ann bo
++	b max zoe"'\n
+END	30	fd4-681e

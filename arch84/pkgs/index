@@ -1,16 +1,17 @@
 ARCH84-REPO 1
 ascii	1.0	ascii-1.0.ar84	439	452b-8293		The printable ASCII table: ascii
-calc	1.0	calc-1.0.ar84	9233	6138-d357	arch84>=0.0.8	calc: exact fractions, variables, 2pi, 5!, sin 30
-cmatrix	1.1	cmatrix-1.1.ar84	1660	84aa-dd38	arch84>=0.0.7	Falling green letters, a key stops them
-coreutils-extra	1.1	coreutils-extra-1.1.ar84	9046	4d48-fe36	arch84>=0.0.8	comm expand factor fold id join mktemp nproc paste realpath shuf split tac truncate tsort
+calc	1.1	calc-1.1.ar84	9396	18d-a4d	arch84>=0.0.8	calc: exact fractions, variables, 2pi, 5!, sin 30
+cmatrix	1.2	cmatrix-1.2.ar84	1826	a774-14bf	arch84>=0.0.7	Falling green letters, a key stops them
+coreutils-extra	1.2	coreutils-extra-1.2.ar84	8718	3733-9f63	arch84>=0.0.8	comm expand factor fold join mktemp nproc paste realpath shuf split tac truncate tsort
 cowfortune	1.0	cowfortune-1.0.ar84	202	f1a9-4224	cowsay fortune	A cow with a saying (depends on cowsay and fortune)
 cowsay	1.0	cowsay-1.0.ar84	360	2de4-5ea1		A talking cow: cowsay "words"
 diffutils	1.0	diffutils-1.0.ar84	4992	ae00-112	arch84>=0.0.8	diff and cmp: what is different between two files
-files	1.0	files-1.0.ar84	3178	b5d3-8423	arch84>=0.0.8	files: look through folders, open, copy, move, delete
+files	1.1	files-1.1.ar84	3320	4f06-b53b	arch84>=0.0.8	files: look through folders, open, copy, move, delete
 fortune	1.0	fortune-1.0.ar84	597	9718-c693		Prints a saying: fortune, or fortune N for the Nth one
 hashsums	1.0	hashsums-1.0.ar84	6184	8920-3220	arch84>=0.0.8	base64 cksum md5sum sha256sum
 hello	1.0	hello-1.0.ar84	267	88a5-5791		Prints a greeting: the first package installed over the internet
-notes	1.0	notes-1.0.ar84	3750	ba82-278a	arch84>=0.0.8	notes and todo: short texts, and a list to tick off
-snake	1.2	snake-1.2.ar84	3578	21d9-cd42	arch84>=0.0.7	Snake: arrows steer, CLEAR quits, the best score is kept
+notes	1.1	notes-1.1.ar84	4021	ec44-822a	arch84>=0.0.8	notes and todo: short texts, and a list to tick off
+quest	1.0	quest-1.0.ar84	9194	b070-6ba3	arch84>=0.0.8	learn Linux: 24 levels, each solved with real commands
+snake	1.3	snake-1.3.ar84	3734	1a88-26d	arch84>=0.0.7	Snake: arrows steer, CLEAR quits, the best score is kept
 tree	1.1	tree-1.1.ar84	1253	447-5c6a	arch84>=0.0.8	tree: folders and files as a tree
 util-linux-extra	1.0	util-linux-extra-1.0.ar84	3799	925d-2668	arch84>=0.0.8	cal column hexdump look

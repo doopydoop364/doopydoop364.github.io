@@ -1,11 +1,13 @@
 AR84 1
 name files
-version 1.0
+version 1.1
 desc files: look through folders, open, copy, move, delete
 depends arch84>=0.0.8
 groups apps
 needs 25000
 D	/usr/bin
+D	/usr/share
+D	/usr/share/applications
 F	/usr/bin/files	2845	e7f2-f80a
 +	#!/usr/bin/python\n# files [DIR]: look through folders. ENTER opens, right: what else can be done, left: up, CLEAR: leave\nfrom A84TK import App, quoted\nv = sh.vfs\np = sh.resolve(argv[1] if len(argv) > 1 else ".")\nif not v.isdir(p):\n    sh.err("files: " + p 
 +	+ ": Not a directory")\n    exit(1)\nui = App(sh, "")\nif not ui.ok():\n    sh.err("files: needs the calculator's screen")\n    exit(1)\n\n\ndef full(n):\n    return p.rstrip("/") + "/" + n\n\n\ndef listing():\n    d = []\n    f = []\n    for n in v.listdir(p):\n        i
@@ -19,4 +21,6 @@ F	/usr/bin/files	2845	e7f2-f80a
 +	== "C" else "mv", w)\n\n\ni = 0\nwhile True:\n    names, rows = listing()\n    ui.title = p\n    k, i = ui.choose(rows, i, "ENTER open  > more  < up", "clear left right")\n    n = names[i] if names else None\n    if k == "clear":\n        break\n    if k == "left":\n 
 +	       old = p.split("/")[-1]\n        p = p[:p.rfind("/")] or "/"\n        names = listing()[0]\n        i = names.index(old) if old in names else 0\n    elif k == "right":\n        more(n)\n    elif v.isdir(full(n)):\n        p = full(n)\n        i = 0\n    else:
 +	\n        open_(n)\nui.close()\n
-END	2	975-8157
+F	/usr/share/applications/files.desktop	44	5757-ef7
++	Name=Files\nExec=files\nIcon=oy57a8w8ak8y5eqh\n
+END	5	16eb-b18b
