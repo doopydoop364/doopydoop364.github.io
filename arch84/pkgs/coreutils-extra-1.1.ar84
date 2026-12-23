@@ -1,6 +1,6 @@
 AR84 1
 name coreutils-extra
-version 1.0
+version 1.1
 desc comm expand factor fold id join mktemp nproc paste realpath shuf split tac truncate tsort
 depends arch84>=0.0.8
 groups base-extra
@@ -40,9 +40,9 @@ F	/usr/bin/paste	801	2462-c377
 +	in range(1, len(a)):\n        t += (d[(i - 1) % len(d)] if d else "") + a[i]\n    print(t)\n\n\nif "s" in o:\n    for f in r:\n        a = list(lines(f))\n        if a:\n            glue(a)\nelse:\n    if "-" in r:\n        same = lines("-")\n    g = [same if f == "-" 
 +	else lines(f) for f in r]\n    while True:\n        a = []\n        n = 0\n        for k in g:\n            for ln in k:\n                n += 1\n                a.append(ln)\n                break\n            else:\n                a.append("")\n        if not n:\n 
 +	           break\n        glue(a)\n
-F	/usr/bin/realpath	335	321a-5f66
-+	#!/usr/bin/python\n# realpath PATH...: the full path\nr = options("")[1]\nif not r:\n    sh.err("realpath: missing operand")\n    exit(1)\nfor p in r:\n    q = sh.resolve(p)\n    k = q[:q.rfind("/")] or "/"\n    if sh.vfs.isdir(k):\n        print(q)\n    else:\n      
-+	  sh.err("realpath: " + p + ": No such file or directory")\n        _bad[0] = 1\n
+F	/usr/bin/realpath	394	b765-6fd1
++	#!/usr/bin/python\n# realpath PATH...: the full path\nr = options("")[1]\nif not r:\n    sh.err("realpath: missing operand")\n    exit(1)\nfor p in r:\n    q = sh.resolve(p)\n    if hasattr(sh.vfs, "real"):\n        q = sh.vfs.real(q)\n    k = q[:q.rfind("/")] or "/
++	"\n    if sh.vfs.isdir(k):\n        print(q)\n    else:\n        sh.err("realpath: " + p + ": No such file or directory")\n        _bad[0] = 1\n
 F	/usr/bin/shuf	491	87d4-8ce8
 +	#!/usr/bin/python\n# shuf [-n N] [FILE] | -e WORD... | -i LO-HI: random order\nfrom random import getrandbits, seed\nfrom A84FS import now_ms\no, r = options("n:ei:")\nif "i" in o:\n    lo, hi = o["i"].split("-")\n    a = [str(i) for i in range(int(lo), int(hi) +
 +	 1)]\nelif "e" in o:\n    a = r\nelse:\n    a = list(lines(r[0] if r else "-"))\nseed(now_ms() or 1)\nn = min(int(o.get("n", len(a))), len(a))\nwhile n:\n    i = getrandbits(24) % len(a)\n    print(a[i])\n    a[i] = a[-1]\n    a.pop()\n    n -= 1\n
@@ -59,4 +59,4 @@ F	/usr/bin/tsort	909	76cf-69f
 +	ber of tokens")\n    exit(1)\nnames = []\nfor x in w:\n    if x not in names:\n        names.append(x)\nnames.sort()\nleft = [(w[i], w[i + 1]) for i in range(0, len(w), 2) if w[i] != w[i + 1]]\nready = [n for n in names if not [1 for a, b in left if b == n]]\nseen 
 +	= 0\nwhile ready:\n    n = ready.pop(0)\n    print(n)\n    seen += 1\n    hit = []\n    for a, b in left:\n        if a == n and b not in hit:\n            hit.append(b)\n    left = [p for p in left if p[0] != n]\n    hit.reverse()\n    ready += [b for b in hit if no
 +	t [1 for p in left if p[1] == b]]\nif seen < len(names):\n    sh.err("tsort: " + (r[0] if r else "-") + ": input contains a loop")\n    exit(1)\n
-END	16	e923-e824
+END	16	8b29-fa4c
