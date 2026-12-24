@@ -1,0 +1,36 @@
+AR84 1
+name chem
+version 1.0
+desc element: the periodic table; molar: molar mass, grams and moles
+depends arch84>=0.0.8
+groups apps
+needs 15000
+D	/usr/bin
+D	/usr/share
+D	/usr/share/chem
+F	/usr/bin/element	787	7ce6-f19c
++	#!/usr/bin/python\nif len(argv)<2:sh.err('usage: element SIGN, NAME or NUMBER   element Fe');exit(1)\nst=0;END=(0,2,10,18,36,54,86,118)\nfor a in argv[1:]:\n n=0;hit=None\n for ln in lines('/usr/share/chem/elements'):\n  n+=1;w=ln.split(' ')\n  if a.lower()in(w[0
++	].lower(),w[3].lower(),str(n)):hit=w;break\n if hit is None:sh.err('element: '+a+': no such element');st=1;continue\n p=1\n while END[p]<n:p+=1\n k=n-END[p-1];size=END[p]-END[p-1]\n if n==2:k=18\n elif size==8 and k>2:k+=10\n elif size==32 and k>2:k=k-14 if k>17 
++	else 0\n print(hit[0]+'  '+hit[3]+'  number '+str(n));print('mass '+hit[1]+(' (radioactive)'if hit[1][0]=='['else' g/mol'))\n print('period '+str(p)+', '+('group '+str(k)if k else'lanthanide'if p==6 else'actinide'))\n if hit[2]!='-':print('electronegativity '
++	+hit[2])\n\nexit(st)\n
+F	/usr/bin/molar	1543	7ed8-d5d1
++	#!/usr/bin/python\ndef number(c,a):\n b=a\n while b<len(c)and c[b].isdigit():b+=1\n return(int(c[a:b])if b>a else 1,b)\ndef count(f):\n h={}\n for i in f.replace('*','.').split('.'):\n  d,c=number(i,0)\n  if c>=len(i):return'nothing after '+i if i else'empty'\n  j=[
++	{}]\n  while c<len(i):\n   a=i[c];c+=1\n   if a in'([':j.append({});continue\n   if a in')]':\n    if len(j)<2:return'too many )'\n    b=j.pop()\n   elif'A'<=a<='Z':\n    while c<len(i)and'a'<=i[c]<='z':a+=i[c];c+=1\n    b={a:1}\n   else:return'unexpected '+a+' (sig
++	ns start with a capital letter)'\n   e,c=number(i,c)\n   for g in b:j[-1][g]=j[-1].get(g,0)+b[g]*e\n  if len(j)>1:return'missing )'\n  for g in j[0]:h[g]=h.get(g,0)+j[0][g]*d\n return h\n\na=argv[1:]\nif not a or len(a)>2:sh.err('usage: molar FORMULA [9g | 2mol]')
++	;exit(1)\nd=count(a[0])\nif isinstance(d,str):sh.err('molar: '+a[0]+': '+d);exit(1)\nmass={}\nfor ln in lines('/usr/share/chem/elements'):\n w=ln.split(' ')\n if w[0]in d:mass[w[0]]=float(w[1].strip('[]'))\nfor x in d:\n if x not in mass:sh.err('molar: no element 
++	'+x);exit(1)\n\nm=sum([mass[x]*d[x]for x in d])\nif not m:sh.err('molar: '+a[0]+': nothing in it');exit(1)\nif len(d)>1:\n for x in sorted(d):t=mass[x]*d[x];print('%-2s %3d x %-7g = %8.3f %5.1f%%'%(x,d[x],mass[x],t,100*t/m))\nprint('%s: %.3f g/mol'%(a[0],m))\nif 
++	len(a)>1:\n t=a[1];u='mol'if t[-3:]=='mol'else'g'if t[-1:]=='g'else''\n try:n=float(t[:len(t)-len(u)])\n except ValueError:u=''\n if not u:sh.err('molar: '+t+': an amount is 9g or 2mol');exit(1)\n print('%g g = %.5g mol'%(n,n/m)if u=='g'else'%g mol = %.5g g'%(n
++	,n*m))\n
+F	/usr/share/chem/elements	2644	b54c-cdc4
++	H 1.008 2.2 Hydrogen\nHe 4.003 - Helium\nLi 6.94 0.98 Lithium\nBe 9.012 1.57 Beryllium\nB 10.81 2.04 Boron\nC 12.011 2.55 Carbon\nN 14.007 3.04 Nitrogen\nO 15.999 3.44 Oxygen\nF 18.998 3.98 Fluorine\nNe 20.18 - Neon\nNa 22.99 0.93 Sodium\nMg 24.305 1.31 Magnesium\nAl 
++	26.982 1.61 Aluminum\nSi 28.085 1.9 Silicon\nP 30.974 2.19 Phosphorus\nS 32.07 2.58 Sulfur\nCl 35.45 3.16 Chlorine\nAr 39.95 - Argon\nK 39.098 0.82 Potassium\nCa 40.078 1 Calcium\nSc 44.956 1.36 Scandium\nTi 47.867 1.54 Titanium\nV 50.941 1.63 Vanadium\nCr 51.996 1.6
++	6 Chromium\nMn 54.938 1.55 Manganese\nFe 55.845 1.83 Iron\nCo 58.933 1.88 Cobalt\nNi 58.693 1.91 Nickel\nCu 63.546 1.9 Copper\nZn 65.38 1.65 Zinc\nGa 69.723 1.81 Gallium\nGe 72.63 2.01 Germanium\nAs 74.922 2.18 Arsenic\nSe 78.97 2.55 Selenium\nBr 79.9 2.96 Bromine\nKr
++	 83.8 3 Krypton\nRb 85.468 0.82 Rubidium\nSr 87.62 0.95 Strontium\nY 88.906 1.22 Yttrium\nZr 91.224 1.33 Zirconium\nNb 92.906 1.6 Niobium\nMo 95.95 2.16 Molybdenum\nTc [97] 1.9 Technetium\nRu 101.07 2.2 Ruthenium\nRh 102.906 2.28 Rhodium\nPd 106.42 2.2 Palladium\nAg 
++	107.868 1.93 Silver\nCd 112.41 1.69 Cadmium\nIn 114.818 1.78 Indium\nSn 118.71 1.96 Tin\nSb 121.76 2.05 Antimony\nTe 127.6 2.1 Tellurium\nI 126.904 2.66 Iodine\nXe 131.29 2.6 Xenon\nCs 132.905 0.79 Cesium\nBa 137.33 0.89 Barium\nLa 138.905 1.1 Lanthanum\nCe 140.116 1
++	.12 Cerium\nPr 140.908 1.13 Praseodymium\nNd 144.24 1.14 Neodymium\nPm [145] - Promethium\nSm 150.36 1.17 Samarium\nEu 151.964 - Europium\nGd 157.25 1.2 Gadolinium\nTb 158.925 - Terbium\nDy 162.5 1.22 Dysprosium\nHo 164.93 1.23 Holmium\nEr 167.26 1.24 Erbium\nTm 168.
++	934 1.25 Thulium\nYb 173.05 - Ytterbium\nLu 174.967 1.27 Lutetium\nHf 178.49 1.3 Hafnium\nTa 180.948 1.5 Tantalum\nW 183.84 2.36 Tungsten\nRe 186.207 1.9 Rhenium\nOs 190.23 2.2 Osmium\nIr 192.22 2.2 Iridium\nPt 195.08 2.28 Platinum\nAu 196.967 2.54 Gold\nHg 200.59 2 
++	Mercury\nTl 204.383 1.62 Thallium\nPb 207.2 2.33 Lead\nBi 208.98 2.02 Bismuth\nPo [209] 2 Polonium\nAt [210] 2.2 Astatine\nRn [222] - Radon\nFr [223] 0.7 Francium\nRa [226] 0.9 Radium\nAc [227] 1.1 Actinium\nTh 232.038 1.3 Thorium\nPa 231.036 1.5 Protactinium\nU 238.0
++	29 1.38 Uranium\nNp [237] 1.36 Neptunium\nPu [244] 1.28 Plutonium\nAm [243] 1.3 Americium\nCm [247] 1.3 Curium\nBk [247] 1.3 Berkelium\nCf [251] 1.3 Californium\nEs [252] 1.3 Einsteinium\nFm [257] 1.3 Fermium\nMd [258] 1.3 Mendelevium\nNo [259] 1.3 Nobelium\nLr [266]
++	 1.3 Lawrencium\nRf [267] - Rutherfordium\nDb [268] - Dubnium\nSg [269] - Seaborgium\nBh [270] - Bohrium\nHs [271] - Hassium\nMt [278] - Meitnerium\nDs [282] - Darmstadtium\nRg [282] - Roentgenium\nCn [286] - Copernicium\nNh [286] - Nihonium\nFl [291] - Flerovium\nMc 
++	[286] - Moscovium\nLv [293] - Livermorium\nTs [294] - Tennessine\nOg [295] - Oganesson\n
+END	6	3ff3-8366

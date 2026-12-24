@@ -1,0 +1,16 @@
+AR84 1
+name stats
+version 1.0
+desc mean, median, quartiles, deviation; the line through points
+depends arch84>=0.0.8
+groups apps
+needs 15000
+D	/usr/bin
+F	/usr/bin/stats	1454	c588-bc9b
++	#!/usr/bin/python\nimport math;o={};a=argv[1:]\nif a and a[0]=='-l':o['l']=a.pop(0)\nif not a and sh.stdin is not None:a=[w for ln in lines()for w in ln.split()]\nelif len(a)==1 and sh.vfs.isfile(sh.resolve(a[0])):a=[w for ln in lines(a[0])for w in ln.split()]
++	\ndef show(name,a):print(name+' '*(8-len(name))+'%.9g'%a)\ndef middle(b):a=len(b);return(b[(a-1)//2]+b[a//2])/2\n\ndef line(d):\n c=len(d);g=sum([e for e,f in d])/c;h=sum([f for e,f in d])/c;i=sum([(e-g)**2 for e,f in d]);k=sum([(f-h)**2 for e,f in d])\n j=sum([
++	(e-g)*(f-h)for e,f in d])\n if c<2 or i==0:sh.err('stats: two points with different x at least');exit(1)\n b=j/i;a=h-b*g;print('y = %.7g x %s %.7g'%(b,'-'if a<0 else'+',abs(a)));show('slope',b);show('at 0',a)\n if k:show('r',j/math.sqrt(i*k))\n\ndef five(b,a):\n
++	 show('min',b[0])\n if a>1:show('Q1',middle(b[:a//2]))\n show('median',middle(b))\n if a>1:show('Q3',middle(b[(a+1)//2:]))\n show('max',b[-1])\ndef one(d):\n d.sort();b=len(d);a=sum(d)/b;c=sum([(e-a)**2 for e in d]);show('n',b);show('sum',sum(d));show('mean',a)\n
++	 if b>1:show('Sx',math.sqrt(c/(b-1)))\n show('sigma',math.sqrt(c/b));five(d,b)\n\ntry:\n if'l'in o:\n  v=[]\n  for w in a:x,y=w.split(',');v.append((float(x),float(y)))\n else:v=[float(w)for t in a for w in t.split(',')if w]\nexcept ValueError:sh.err('stats: not '
++	+('points X,Y'if'l'in o else'a number')+': '+' '.join(a)[:40]);exit(1)\nif not v:sh.err('usage: stats NUMBER...   stats -l X,Y X,Y ...');exit(1)\n\n(line if'l'in o else one)(v)\n
+END	2	6cea-13a4
