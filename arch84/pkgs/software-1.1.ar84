@@ -1,0 +1,21 @@
+AR84 1
+name software
+version 1.1
+desc software: all packages in a list, to read about, install and remove
+depends arch84>=0.0.9
+groups apps
+needs 22000
+D	/usr/bin
+D	/usr/share
+D	/usr/share/applications
+F	/usr/bin/software	1700	f8d1-148a
++	#!/usr/bin/python\nfrom A84TK import App;from A84FS import BUILD,iter_lines;v=sh.vfs;DB='/var/lib/pacman/local';INDEX='/var/lib/pacman/sync/remote.db'\nOF='/var/lib/pacman/sync/build';ui=App(sh,'Software')\nif not ui.ok():sh.err('software: needs the whole scr
++	een: pacman -Ss lists packages');exit(1)\ndef rows():\n d=[]\n if BUILD and(not(v.isfile(INDEX)and v.isfile(OF)and(v.read(OF)==BUILD))):from A84A1 import pieces;b=list(pieces('index'))\n else:b=v._file(INDEX).data if v.isfile(INDEX)else''\n if b:\n  for c in ite
++	r_lines(b):\n   a=c.split('\\t')\n   if len(a)>9:d.append((a[0],a[1],a[3],a[9]))\n   elif len(a)==7:d.append((a[0],a[1],a[3],a[6]))\n return d\n\ndef wrapped(a,b):\n d=['']\n for c in a.split():\n  if len(d[-1])+len(c)>=b:d.append('')\n  d[-1]+=(' 'if d[-1]else'')+c\n
++	 return d\ndef later(a):sh.then=a;ui.close();exit(0)\ndef about(b,d):\n c=[[(b[0]+' '+b[1],'y')],[('installed'if d else'not installed','g'if d else'd'),(', '+b[2]+' bytes','d')],'']\n ui.paint(c+wrapped(b[3],31)[:6],('ENTER removes'if d else'ENTER installs')+'
++	  CLEAR back');a=''\n while a not in('enter','clear','left'):a=ui.key()\n if a!='enter':return\n if not d:later('pacman -S --noconfirm '+b[0])\n if ui.yes('Remove '+b[0]+'?'):later('pacman -R --noconfirm '+b[0])\n\nui.paint(['','One moment: the list of packages'
++	]);all=rows();i=0\nwhile True:\n have=v.listdir(DB)if v.isdir(DB)else[]\n L=[(p[0]+(' '*(18-len(p[0]))+'installed'if p[0]in have else''),'g'if p[0]in have else'w')for p in all]\n L+=[('+ get the newest list','b'),('+ update everything','b')];k,i=ui.choose(L,i,
++	'ENTER opens  CLEAR quits')\n if k=='clear':break\n if i<len(all):about(all[i],all[i][0]in have)\n else:later('pacman -Sy'if i==len(all)else'pacman -Syu')\n\nui.close()\n
+F	/usr/share/applications/software.desktop	67	27ff-16e1
++	Name=Store\nExec=software\nIcon=bw4cskwb439wm439wb4e3ggf49gcmc3gfp63\n
+END	5	c674-ae34

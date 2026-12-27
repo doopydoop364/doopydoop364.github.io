@@ -1,11 +1,13 @@
 AR84 1
 name solve
-version 1.0
+version 1.1
 desc solve equations up to x^2 and systems, with the steps
 depends arch84>=0.0.8
 groups apps
 needs 25000
 D	/usr/bin
+D	/usr/share
+D	/usr/share/applications
 F	/usr/bin/solve	5231	6296-a41
 +	#!/usr/bin/python\nimport math\nclass Bad(Exception):pass\ndef gcd(a,b):\n while b:a,b=(b,a%b)\n return abs(a)\ndef fr(a,b=1):\n if b==0:raise Bad('divide by zero')\n c=gcd(a,b)or 1\n if b<0:c=-c\n return(a//c,b//c)\ndef add(d,e,k=1):\n f=dict(d)\n for c in e:\n  a=f.ge
 +	t(c,(0,1));b=e[c];f[c]=fr(a[0]*b[1]+k*b[0]*a[1],a[1]*b[1])\n  if f[c][0]==0:del f[c]\n return f\n\ndef mul(d,e):\n f={}\n for a in d:\n  for b in e:c=''.join(sorted(a+b));f=add(f,{c:fr(d[a][0]*e[b][0],d[a][1]*e[b][1])})\n return f\nclass Reader:\n def __init__(b,a):
@@ -28,4 +30,6 @@ F	/usr/bin/solve	5231	6296-a41
 +	 and products of them')\n elif[c for c in e if list(c)==['']]:print('no solution')\n else:system(e,g)\n\neqs=[a for a in argv[1:]if a]\nif not eqs:\n if sh.stdin is not None:eqs=[ln for ln in lines()if ln.strip()]\n else:\n  print('One equation in each line, an em
 +	pty line starts')\n  while True:\n   ln=sh.ask('= ')\n   if not ln or not ln.strip():break\n   eqs.append(ln)\nelif','in''.join(eqs)or[a for a in eqs if'='not in a]:eqs=[a for a in' '.join(eqs).split(',')if a.strip()]\n\nif not eqs:sh.err('usage: solve EQUATION..
 +	.   solve 2x+3=7   solve x+y=3 x-y=1');exit(1)\ntry:solve(eqs)\nexcept Bad as e:sh.err('solve: '+str(e));exit(1)\n
-END	2	26f4-bbc7
+F	/usr/share/applications/solve.desktop	54	bee-12b1
++	Name=Solve\nExec=solve\nIcon=nw4bc4w874cwlbb4kaog3kaug3\n
+END	5	c181-f014
