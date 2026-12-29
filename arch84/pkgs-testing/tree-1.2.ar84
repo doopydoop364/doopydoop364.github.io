@@ -1,0 +1,13 @@
+AR84 1
+name tree
+version 1.2
+desc tree: folders and files as a tree
+depends arch84>=0.0.8
+groups base-extra
+needs 18000
+D	/usr/bin
+F	/usr/bin/tree	744	b6d0-e15c
++	#!/usr/bin/python\no,r=options('adL:');v=sh.vfs;n=[0,0];top=int(o.get('L',99));link=getattr(v,'islink',lambda q:False)\ndef walk(f,i,d):\n a=[h for h in v.listdir(f)if('a'in o or h[0]!='.')and('d'not in o or v.isdir(f.rstrip('/')+'/'+h))]\n for c in range(len(
++	a)):\n  g=f.rstrip('/')+'/'+a[c];b=v.isdir(g);n[b]+=1;end=c==len(a)-1;e=link(g)\n  print(i+('`-- 'if end else'|-- ')+a[c]+(' -> '+v.get(g,False).data if e else''))\n  if b and(not e)and(d<top):sh.poll();walk(g,i+('    'if end else'|   '),d+1)\n\nfor d in r or['
++	.']:\n q=sh.resolve(d)\n if not v.isdir(q):print(d+'  [error opening dir]');_bad[0]=2;continue\n print(d);walk(q,'',1)\nprint('\\n%d director%s'%(n[1],'y'if n[1]==1 else'ies')+(''if'd'in o else', %d file%s'%(n[0],''if n[0]==1 else's')))\n
+END	2	131c-1f3b

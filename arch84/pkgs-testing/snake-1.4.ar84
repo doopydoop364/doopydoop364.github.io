@@ -1,0 +1,22 @@
+AR84 1
+name snake
+version 1.4
+desc Snake: arrows steer, CLEAR quits, the best score is kept
+depends arch84>=0.0.7
+groups games
+needs 30000
+D	/usr/bin
+D	/usr/share
+D	/usr/share/applications
+F	/usr/bin/snake	2040	4217-62fb
++	#!/usr/bin/python\nimport gc;from random import getrandbits,seed;from A84FS import ms_since,now_ms;t=sh.term\nif not hasattr(t,'td'):print("snake: needs the calculator's colour screen");raise SystemExit(1)\nW,H,C=(32,19,10);td=t.td;key=t.ti.get_key;speed=int(
++	argv[1])if len(argv)>1 and argv[1].isdigit()else 5;wait=max(0,10-speed)*20;best=0\n\nF='/home/evo/.snake'\nif sh.vfs.isfile(F):s=sh.vfs.read(F).strip();best=int(s)if s.isdigit()else 0\nseed(now_ms()or 1)\ndef randint(a,b):return a+getrandbits(16)%(b-a+1)\ndef bo
++	x(b,c,a):td.set_color(a[0],a[1],a[2]);td.fill_rect(b*C,c*C+18,C-1,C-1)\ndef head(a):td.set_color(0,0,0);td.fill_rect(0,0,320,17);td.set_color(0,200,0);td.draw_text(0,18,'score '+str(a)+'  best '+str(best))\n\ndef food(b):\n while True:\n  a=(randint(0,W-1),rand
++	int(0,H-1))\n  if a not in b:return a\ndef game():\n t.reset();td.set_color(60,60,60);td.draw_line(0,17,319,17);h=[(8,9),(7,9),(6,9)];i,j=(1,0)\n for a in h:box(a[0],a[1],(0,200,0))\n b=food(h);box(b[0],b[1],(235,60,60));d=0;head(d);td.set_color(125,125,125);td
++	.draw_text(60,150,'press an arrow key');c=0\n while c not in(24,25,26,34):\n  c=key(1)\n  if c==45:return(d,True)\n td.set_color(0,0,0);td.fill_rect(60,132,200,20);box(b[0],b[1],(235,60,60))\n while True:\n  if c==45:return(d,True)\n  if c==24 and i==0:i,j=(-1,0)
++	\n  elif c==26 and i==0:i,j=(1,0)\n  elif c==25 and j==0:i,j=(0,-1)\n  elif c==34 and j==0:i,j=(0,1)\n  e=(h[0][0]+i,h[0][1]+j)\n  if not(0<=e[0]<W and 0<=e[1]<H)or e in h[:-1]:return(d,False)\n  h.insert(0,e)\n  if e==b:d+=1;head(d);b=food(h);box(b[0],b[1],(235,
++	60,60))\n  else:\n   f=h.pop()\n   if f!=e:box(f[0],f[1],(0,0,0))\n  box(e[0],e[1],(0,230,0));c=0;k=now_ms()\n  while True:\n   g=key(0)\n   if g and g!=32:c=g\n   if(ms_since(k)or 0)>=wait:break\n\nwhile True:\n gc.collect();n,quit=game()\n if n>best:best=n;sh.vfs.wr
++	ite(F,str(n)+'\\n')\n if quit:break\n td.set_color(230,200,0);td.draw_text(40,110,'GAME OVER   score '+str(n));td.draw_text(40,130,'ENTER again, CLEAR quit');k=0\n while k!=105 and k!=45:k=key(1)\n if k==45:break\nt.reset();print('score',n,' best',best)\n
+F	/usr/share/applications/snake.desktop	59	5bf9-1389
++	Name=Snake\nExec=snake\nIcon=kg59k4gl94ag9fg4g9f4ag9lk4rsl44\n
+END	5	6301-f940

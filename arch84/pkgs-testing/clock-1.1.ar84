@@ -1,0 +1,30 @@
+AR84 1
+name clock
+version 1.1
+desc clock: time and date in large digits or with hands, stopwatch, timer
+depends arch84>=0.0.9
+groups apps
+needs 18000
+D	/usr/bin
+D	/usr/share
+D	/usr/share/applications
+F	/usr/bin/clock	4013	aa7a-a0d3
++	#!/usr/bin/python\nfrom math import cos,sin;from A84FS import mono_s,ms_since,now_ms;t=sh.term\nif not hasattr(t,'td'):print("clock: needs the calculator's colour screen");exit(1)\ntd=t.td;v=sh.vfs;SEG=('abcdef','bc','abged','abgcd','fgbc','afgcd','afgedc','a
++	bc','abcdefg','abcdfg')\nBOX={'a':(4,0,28,6),'b':(30,4,6,30),'c':(30,38,6,30),'d':(4,66,28,6),'e':(0,38,6,30),'f':(0,4,6,30),'g':(4,33,28,6)}\n\nNAMES=('Clock','Stopwatch','Timer');HELP=('ENTER hands/digits  < > change','ENTER start/stop  DEL zero','up/down m
++	inutes  ENTER start')\ndef text(b,d,a,c=(125,125,125),wide=0):\n if wide:td.set_color(0,0,0);td.fill_rect(b,d-19,wide,18)\n td.set_color(c[0],c[1],c[2]);td.draw_text(b,d,a)\ndef digits(e,g,b):\n f=20\n for c in range(len(e)):\n  if e[c]==':':\n   if not g:td.set_c
++	olor(b[0],b[1],b[2]);td.fill_rect(f+2,100,6,6);td.fill_rect(f+2,124,6,6)\n   f+=14;continue\n  if e[c]!=g[c:c+1]:\n   h=SEG[int(e[c])];i=SEG[int(g[c])]if g else''\n   for d in i:\n    if d not in h:a=BOX[d];td.set_color(0,0,0);td.fill_rect(f+a[0],80+a[1],a[2],a
++	[3])\n   td.set_color(b[0],b[1],b[2])\n   for d in h:a=BOX[d];td.fill_rect(f+a[0],80+a[1],a[2],a[3])\n  f+=43\n return e\n\ndef hand(i,e,f,c,start=0):\n g=sin(i*6.28319);h=-cos(i*6.28319);td.set_color(c[0],c[1],c[2])\n for d in range(-f,f+1):a=160.5-d*h*0.7;b=101.
++	5+d*g*0.7;td.draw_line(int(a+g*start),int(b+h*start),int(a+g*e),int(b+h*e))\ndef hands(b,d):\n c=(0,0,0)\n if d is None:\n  for a in range(60):\n   if a%5==0:hand(a/60,68,1 if a%15 else 2,(255,255,255),59)\n   else:hand(a/60,68,0,(90,90,90),65)\n else:\n  hand(d%6
++	0/60,57,0,c)\n  if d//60!=b//60:hand(d//60%60/60,52,1,c);hand(d//60/720,34,2,c)\n hand(b//60/720,34,2,(255,255,255));hand(b//60%60/60,52,1,(0,190,200));hand(b%60/60,57,0,(235,60,60));td.fill_rect(158,99,6,6)\n return b\n\ndef hms(a):return'%02d:%02d:%02d'%(a//3
++	600%100,a//60%60,a%60)\ndef date(d):\n a=d//86400;e=('Wed','Thu','Fri','Sat','Sun','Mon','Tue')[a%7];f=2020\n while a>=365+(f%4==0):a-=365+(f%4==0);f+=1\n b=0\n for c in(31,28+(f%4==0),31,30,31,30,31,31,30,31,30,31):\n  if a<c:break\n  a-=c;b+=1\n return'%s %d %s 
++	%d'%(e,a+1,('January','February','March','April','May','June','July','August','September','October','November','December')[b],f)\n\nmode=0;face=argv[1:]==['-a'];shown=None;gone=0;since=None;left=300;end=None;ring=False;fresh=True;last=0;old=''\ntry:\n while Tr
++	ue:\n  now=mono_s()or 0\n  if fresh:\n   t.reset()\n   for i in range(3):text(10+105*i,24,NAMES[i],(0,200,0)if i==mode else(90,90,90))\n   text(10,209,HELP[mode]);old='';shown=None;fresh=False\n  c=(0,190,200)\n  if mode==0:\n   s=now if v.clk is None else v.clk+n
++	ow\n   if not old and shown is None:text(20,190,'not set: ntpdate sets it'if v.clk is None else date(s))\n   s%=86400\n  elif mode==1:s=(gone+(ms_since(since)if since is not None else 0))//1000\n  else:s=left if end is None else max(0,end-now);c=(230,200,0)\n  
++	if ring:c=(235,60,60)if(now_ms()or 0)//500%2 else(60,20,20);old='';digits(hms(0),old,c)\n  elif mode==0 and face:\n   if s!=shown:shown=hands(s,shown)\n  elif hms(s)!=old:old=digits(hms(s),old,c)\n  if end is not None and now>=end:\n   end=None;ring=True\n   if 
++	mode!=2:mode=2;fresh=True\n  k=t.keys.pop(0)if t.keys else t.ti.get_key(0)\n  if k==last or not k:last=k;continue\n  last=k;a=t.translate(k)\n  if a is None:continue\n  if ring:ring=False;fresh=True\n  elif a=='clear':break\n  elif a=='left'or a=='right':mode=(mo
++	de+(1 if a=='right'else 2))%3;fresh=True\n  elif mode==0 and a=='enter':face=not face;fresh=True\n  elif mode==1 and a=='enter':\n   if since is None:since=now_ms()\n   else:gone+=ms_since(since);since=None\n  elif mode==1 and a in('bs','0'):gone=0;since=None i
++	f since is None else now_ms()\n  elif mode==2 and a=='enter':\n   if end is None:end=now+left if left else None\n   else:left=max(0,end-now);end=None\n  elif mode==2 and end is None and(a in('up','down')):left=max(0,min(359940,left//60*60+(60 if a=='up'else-60
++	)))\n  elif mode==2 and end is None and(len(a)==1)and('0'<=a<='9'):left=left//60*10%1000*60+int(a)*60\n  elif mode==2 and a=='bs':left=0;end=None\nfinally:t.lines=[];t.reset()\n
+F	/usr/share/applications/clock.desktop	54	46d-1257
++	Name=Clock\nExec=clock\nIcon=kw83kuw38ukw55qqkh83ckhh93\n
+END	5	12e9-5a26

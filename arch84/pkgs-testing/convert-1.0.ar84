@@ -1,0 +1,24 @@
+AR84 1
+name convert
+version 1.0
+desc convert: units of length, mass, temperature, speed, energy and more
+depends arch84>=0.0.8
+groups apps
+needs 16000
+D	/usr/bin
+D	/usr/share
+D	/usr/share/applications
+F	/usr/bin/convert	2359	52aa-8a84
++	#!/usr/bin/python\nK=[('Length','m 1 km 1000 cm .01 mm .001 mi 1609.344 yd .9144 ft .3048 in .0254 nmi 1852 ly 9.4607304725808e15'),('Mass','kg 1 g .001 mg 1e-6 t 1000 lb .45359237 oz .028349523125 st 6.35029318'),('Temperature','C F K'),('Time','s 1 ms .00
++	1 min 60 h 3600 d 86400 wk 604800 yr 31557600')]\nK+=[('Speed','m/s 1 km/h .277777777777778 mph .44704 kn .514444444444444 ft/s .3048'),('Area','m2 1 km2 1e6 cm2 1e-4 ha 10000 acre 4046.8564224 ft2 .09290304 in2 .00064516 mi2 2589988.110336'),('Volume','L 1
++	 mL .001 m3 1000 gal 3.785411784 qt .946352946 pt .473176473 cup .2365882365 floz .0295735295625 tbsp .01478676478125 tsp .00492892159375')]\n\nK+=[('Energy','J 1 kJ 1000 cal 4.184 kcal 4184 Wh 3600 kWh 3.6e6 eV 1.602176634e-19 BTU 1055.05585262'),('Pressure
++	','Pa 1 kPa 1000 bar 1e5 atm 101325 psi 6894.757293168 mmHg 133.322387415'),('Power','W 1 kW 1000 hp 745.6998715822702 PS 735.49875')]\nK+=[('Angle','deg 1 rad 57.29577951308232 grad .9 turn 360'),('Data','B 1 bit .125 kB 1000 MB 1e6 GB 1e9 KiB 1024 MiB 104
++	8576 GiB 1073741824')]\n\ndef units(a):b=K[a][1].split(' ');return b if a==2 else b[::2]\ndef turn(f,d,a,b):\n if d==2:c=f if a=='C'else(f-32)/1.8 if a=='F'else f-273.15;return c if b=='C'else c*1.8+32 if b=='F'else c+273.15\n e=K[d][1].split(' ');return f*floa
++	t(e[e.index(a)+1])/float(e[e.index(b)+1])\ndef once(a):\n if len(a)==4 and a[2]in('to','in'):a.pop(2)\n b=find(a[1],a[2])if len(a)==3 else None\n try:d=float(a[0])\n except ValueError:b=None\n if b is None:sh.err('usage: convert 5 km mi   units: '+', '.join([' '
++	.join(units(c))for c in range(len(K))]));exit(1)\n print('%.8g %s = %.8g %s'%(d,b[1],turn(d,*b),b[2]))\n\ndef find(a,b):\n for g in(lambda d:d,lambda d:d.lower()):\n  for c in range(len(K)):\n   e=[g(f)for f in units(c)]\n   if g(a)in e and g(b)in e:return(c,unit
++	s(c)[e.index(g(a))],units(c)[e.index(g(b))])\nif argv[1:]:once(argv[1:]);exit(0)\nfrom A84TK import App;ui=App(sh,'Convert')\nif not ui.ok():sh.err('usage: convert 5 km mi');exit(1)\n\nk=0\nwhile True:\n key,k=ui.choose([x[0]for x in K],k,'ENTER open  CLEAR quit'
++	)\n if key=='clear':break\n i=0;x=1.0\n while True:\n  u=units(k);rows=[n+' '*(7-len(n))+'%.8g'%turn(x,k,u[i],n)for n in u];key,i=ui.choose(rows,i,'ENTER number  CLEAR back')\n  if key=='clear':break\n  s=ui.ask('How many '+u[i]+': ')\n  try:x=float(s)if s else x
++	\n  except ValueError:ui.msg='not a number'\n\nui.close()\n
+F	/usr/share/applications/convert.desktop	63	cedb-1597
++	Name=Convert\nExec=convert\nIcon=nw49m4wm54cwq846kaom4kak4ck6n46\n
+END	5	9797-2367

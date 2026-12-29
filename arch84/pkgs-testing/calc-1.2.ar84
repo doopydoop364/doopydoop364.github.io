@@ -1,0 +1,37 @@
+AR84 1
+name calc
+version 1.2
+desc calc: exact fractions, variables, 2pi, 5!, sin 30
+depends arch84>=0.0.8
+groups apps
+needs 25000
+D	/usr/bin
+D	/usr/share
+D	/usr/share/applications
+F	/usr/bin/calc	5669	c910-bd57
++	#!/usr/bin/python\nimport math;v=sh.vfs;F=sh.resolve('~/.calc');V={'ans':(0,1)};deg=[False]\nclass Bad(Exception):pass\ndef gcd(a,b):\n while b:a,b=(b,a%b)\n return a\ndef fr(a,b):\n if b==0:raise Bad('divide by zero')\n c=gcd(abs(a),abs(b))or 1\n if b<0:c=-c\n a//=
++	c;b//=c\n if len(str(b))>12 or a>10**60 or a<-10**60:return a/b\n return(a,b)\n\ndef fl(a):return a if isinstance(a,float)else a[0]/a[1]\ndef number(c):\n b=c.find('e');a=0\n if b>0:a=int(c[b+1:]);c=c[:b]\n b=c.find('.')\n if b>=0:a-=len(c)-b-1;c=c[:b]+c[b+1:]\n if 
++	not c or'.'in c or abs(a)>40:raise Bad('bad number')\n return fr(int(c)*10**max(a,0),10**max(-a,0))\ndef power(a,b):\n if not isinstance(a,float)and(not isinstance(b,float))and(b[1]==1)and(abs(b[0])<=400):\n  c=abs(b[0])\n  if len(str(max(abs(a[0]),a[1])))*c<40
++	0:return fr(a[0]**c,a[1]**c)if b[0]>=0 else fr(a[1]**c,a[0]**c)\n a=fl(a);b=fl(b)\n if a<0 and b!=int(b)or(a==0 and b<0):raise Bad('not a real number')\n return a**b\n\ndef exact(c):\n if not isinstance(c,float)and c[0]>=0:\n  b=[int(math.sqrt(a)+0.5)for a in c]\n
++	  if b[0]*b[0]==c[0]and b[1]*b[1]==c[1]:return tuple(b)\n if fl(c)<0:raise Bad('not a real number')\n return math.sqrt(fl(c))\ndef whole(a):\n def b(c):return(a(c[0],c[1]),1)if not isinstance(c,float)else(a(int(c*1000000),1000000),1)\n return b\n\ndef trig(a):\n d
++	ef b(c):d=a(fl(c)*math.pi/180 if deg[0]else fl(c));return round(d,12)+0.0 if deg[0]else 0.0 if abs(d)<1e-15 else d\n return b\ndef arc(a):return lambda b:a(fl(b))*(180/math.pi if deg[0]else 1)\nFN={'sqrt':exact,'sin':trig(math.sin),'cos':trig(math.cos),'tan':
++	trig(math.tan),'asin':arc(math.asin),'acos':arc(math.acos),'atan':arc(math.atan),'ln':lambda x:math.log(fl(x)),'log':lambda x:round(math.log(fl(x))/math.log(10),14),'exp':lambda x:math.exp(fl(x)),'abs':lambda x:abs(x)if isinstance(x,float)else(abs(x[0]),x[
++	1]),'floor':whole(lambda a,b:a//b),'ceil':whole(lambda a,b:-(-a//b)),'round':whole(lambda a,b:(2*a+b)//(2*b))}\n\ndef words(d):\n e=[];b=0\n while b<len(d):\n  a=d[b];c=b+1\n  if a.isdigit()or a=='.':\n   while c<len(d)and(d[c].isdigit()or d[c]=='.'):c+=1\n   if d
++	[c:c+1]=='e'and(d[c+1:c+2].isdigit()or(d[c+1:c+2]in('-','+')and d[c+2:c+3].isdigit())):\n    c+=2\n    while c<len(d)and d[c].isdigit():c+=1\n  elif a.isalpha():\n   while c<len(d)and d[c].isalpha():c+=1\n  elif d[b:c+1]=='**':c+=1\n  if a!=' ':e.append('^'if d[
++	b:c]=='**'else d[b:c])\n  b=c\n e.append('');return e\n\nclass Reader:\n def __init__(b,a):b.a=words(a)\n def take(b,a):\n  if b.a[0]==a:b.a.pop(0);return True\n def sum(d):\n  b=d.product()\n  while d.a[0]in('+','-'):\n   a=1 if d.a.pop(0)=='+'else-1;c=d.product()\n 
++	  if isinstance(b,float)or isinstance(c,float):b=fl(b)+a*fl(c)\n   else:b=fr(b[0]*c[1]+a*c[0]*b[1],b[1]*c[1])\n  return b\n def product(d):\n  b=d.sign()\n  while True:\n   a=d.a[0]\n   if a in('*','/'):d.a.pop(0)\n   elif a!='('and(not a[:1].isalpha())and(not a[:
++	1].isdigit())and(a[:1]!='.'):return b\n   c=d.sign()\n   if a=='/':\n    if fl(c)==0:raise Bad('divide by zero')\n    c=1/c if isinstance(c,float)else(c[1],c[0])\n   b=fl(b)*fl(c)if isinstance(b,float)or isinstance(c,float)else fr(b[0]*c[0],b[1]*c[1])\n def sign
++	(b):\n  if b.take('-'):a=b.sign();return-a if isinstance(a,float)else(-a[0],a[1])\n  if b.take('+'):return b.sign()\n  a=b.item()\n  if b.take('^'):a=power(a,b.sign())\n  return a\n def item(e):\n  a=e.a.pop(0)\n  if a=='(':\n   d=e.sum()\n   if not e.take(')')and e
++	.a[0]:raise Bad('missing )')\n  elif a[:1].isdigit()or a[:1]=='.':d=number(a)\n  elif a in FN:\n   try:d=FN[a](e.item()if e.a[0]=='('else e.sign())\n   except ValueError:raise Bad('not a real number')\n  elif a in V:d=V[a]\n  elif a=='pi':d=math.pi\n  elif a=='e'
++	:d=math.e\n  else:raise Bad('unknown: '+a if a.isalpha()else'unexpected '+a if a else'unfinished')\n  while e.a[0]in('!','%'):\n   if e.a.pop(0)=='%':d=fl(d)/100 if isinstance(d,float)else fr(d[0],d[1]*100);continue\n   if isinstance(d,float)or d[1]!=1 or(not 
++	0<=d[0]<=60):raise Bad('! needs a whole number up to 60')\n   c=1\n   for b in range(2,d[0]+1):c*=b\n   d=(c,1)if c<10**60 else float(c)\n  return d\n\ndef shown(b):\n if not isinstance(b,float):\n  if b[1]==1:return str(b[0])\n  a=b[1]\n  while a%2==0:a//=2\n  while
++	 a%5==0:a//=5\n  return'%d/%d %s %s'%(b[0],b[1],'='if a==1 and b[1]<10**6 else'~',short(b[0]/b[1]))\n return short(b)\ndef short(a):return'%.10g'%a\ndef answer(c):\n c=c.strip()\n if c in('deg','rad'):deg[0]=c=='deg';return'angles in '+('degrees'if deg[0]else'ra
++	dians')\n a=c.find('=');name=c[:a].strip()if a>0 else''\n if a>0:\n  if not name.isalpha()or name in FN or name in('pi','e','deg','rad','ans'):raise Bad('not a name for a variable: '+name)\n  c=c[a+1:]\n b=Reader(c)\n try:\n  d=b.sum()\n  if b.a[0]:raise Bad('unex
++	pected '+b.a[0])\n  if isinstance(d,float)and(d!=d or d in(float('inf'),-float('inf'))):raise Bad('too large')\n except(OverflowError,ValueError):raise Bad('too large')\n V['ans']=d\n if name:V[name]=d\n return(name+' = 'if name else'')+shown(d)\n\nif v.isfile(F)
++	:\n for ln in v.lines(F):\n  w=ln.split(' ')\n  if w[0]=='deg':deg[0]=True\n  elif len(w)==3:V[w[0]]=(int(w[1]),int(w[2]))\n  elif len(w)==2:V[w[0]]=float(w[1])\ndef save():\n b='deg\\n'if deg[0]else''\n for a in sorted(V):c=V[a];b+=a+' '+(repr(c)if isinstance(c,fl
++	oat)else'%d %d'%c)+'\\n'\n v.write(F,b)\ndef one(b):\n try:print(answer(b));return 0\n except Bad as a:sh.err('calc: '+str(a));return 1\n\nif len(argv)>1:\n st=one(' '.join(argv[1:]))\n if not st:save()\n exit(st)\nif sh.stdin is not None:\n for ln in lines():\n  if ln
++	.strip():_bad[0]=one(ln)or _bad[0]\n exit(0)\nprint('calc: '+('degrees'if deg[0]else'radians')+', CLEAR on an empty line leaves')\nwhile True:\n ln=sh.ask('> ')\n if ln is None or ln.strip()in('exit','quit'):break\n if ln.strip():one('ans'+ln if ln.strip()[0]in'
++	+*/^'else ln);sh.flush_out()\n\nsave()\n
+F	/usr/share/applications/calc.desktop	67	f9cb-15f8
++	Name=Calc\nExec=calc\nIcon=dk54qage6h6w5h66wfh66oph66w5q66wfq66opq66\n
+END	5	ae2-ab8b

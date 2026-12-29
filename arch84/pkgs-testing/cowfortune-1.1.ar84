@@ -1,0 +1,9 @@
+AR84 1
+name cowfortune
+version 1.1
+desc A cow with a saying (depends on cowsay and fortune)
+depends cowsay fortune
+D	/usr/bin
+F	/usr/bin/cowfortune	17	3c66-660
++	fortune | cowsay\n
+END	2	b7a1-3c9f

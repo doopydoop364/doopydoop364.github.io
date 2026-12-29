@@ -1,0 +1,23 @@
+AR84 1
+name calendar
+version 1.0
+desc calendar: a month on the screen, with your own dates
+depends arch84>=0.0.9
+groups apps
+needs 18000
+D	/usr/bin
+D	/usr/share
+D	/usr/share/applications
+F	/usr/bin/calendar	2283	694e-a93a
++	#!/usr/bin/python\nfrom A84TK import App;from A84FS import mono_s;v=sh.vfs;F=sh.resolve('~/.calendar');ui=App(sh,'Calendar')\nif not ui.ok():sh.err('calendar: needs the whole screen: cal shows a month');exit(1)\nMONTHS='January February March April May June J
++	uly August September October November December'.split(' ')\ndef first(d,b):\n c=2\n for a in range(2020,d):c+=365+(days(a,2)==29)\n for a in range(d,2020):c-=365+(days(a,2)==29)\n for a in range(1,b):c+=days(d,a)\n return c%7\n\ndef notes(key):return[a[11:]for a i
++	n v.lines(F)if a.startswith(key+' ')]if v.isfile(F)else[]\ndef show():\n j='%04d-%02d-'%(y,m);f=set([g[8:10]for g in v.lines(F)if g.startswith(j)])if v.isfile(F)else();ui.title=MONTHS[m-1]+' '+str(y)\n i=[[('  Mo  Tu  We  Th  Fr  Sa  Su','b')]];k=[(' '*(4*fir
++	st(y,m)),'w')];c=first(y,m)\n for b in range(1,days(y,m)+1):\n  h=b==d;a='y'if'%02d'%b in f else'g'if(y,m,b)==now and v.clk is not None else'w';k.append((('[%2d]'if h else' %2d ')%b,a));c+=1\n  if c%7==0:i.append(k);k=[]\n i.append(k);e=notes(j+'%02d'%d)\n ui.p
++	aint(i[:7]+[[(e[0][:31]+(' +%d'%(len(e)-1)if len(e)>1 else''),'y')]if e else''],'ENTER day  2nd up/down month')\n\ndef days(b,a):return 28+(b%4==0 and(b%100!=0 or b%400==0))if a==2 else 30+(a+(a>7))%2\ndef today():\n if v.clk is None:return(2026,1,1)\n a=(v.clk
++	+(mono_s()or 0))//86400;c=2020\n while a>=337+days(c,2):a-=337+days(c,2);c+=1\n b=1\n while a>=days(c,b):a-=days(c,b);b+=1\n return(c,b,a+1)\ndef drop(key,text):b=list(v.lines(F));b.remove(key+' '+text);v.write(F,''.join([a+'\\n'for a in b]))\n\nnow=today();y,m,d=
++	now\nwhile True:\n show();a=ui.key()\n if a=='clear':break\n if a in('left','right','up','down'):\n  d+={'left':-1,'right':1,'up':-7,'down':7}[a]\n  if d<1:y,m=(y,m-1)if m>1 else(y-1,12);d+=days(y,m)\n  elif d>days(y,m):d-=days(y,m);y,m=(y,m+1)if m<12 else(y+1,1)
++	\n elif a=='pgup':y,m=(y,m-1)if m>1 else(y-1,12);d=min(d,days(y,m))\n elif a=='pgdn':y,m=(y,m+1)if m<12 else(y+1,1);d=min(d,days(y,m))\n elif a=='home':y,m,d=now\n elif a=='enter':\n  key='%04d-%02d-%02d'%(y,m,d);i=0\n  while True:\n   t=notes(key);k,i=ui.choose(
++	[('+ add','g')]+t,i,key+'  ENTER: add, remove')\n   if k=='clear':break\n   if i==0:\n    s=ui.ask('What: ')\n    if s and s.strip():v.append(F,key+' '+s.strip()+'\\n')\n   elif ui.yes('Remove '+t[i-1][:20]+'?'):drop(key,t[i-1])\n\nui.close()\n
+F	/usr/share/applications/calendar.desktop	102	f122-21a4
++	Name=Dates\nExec=calendar\nIcon=dw34uur34u8k6g43kdg43kkg43krg43k6m43kdm43krm43k6s43kds43kks43krs43rjl65\n
+END	5	1443-526c

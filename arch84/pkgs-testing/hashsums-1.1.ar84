@@ -1,0 +1,29 @@
+AR84 1
+name hashsums
+version 1.1
+desc base64 cksum md5sum sha256sum
+depends arch84>=0.0.8
+groups base-extra
+needs 22000
+D	/usr/bin
+F	/usr/bin/base64	734	f02d-dfa1
++	#!/usr/bin/python\no,r=options('dw:');A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';t=text(r[0]if r else'-')\nif t is None:exit(1)\nif'd'in o:\n out=bytearray();b=n=0\n for c in t:\n  i=A.find(c)\n  if i>=0:\n   b=b<<6&65535|i;n+=6\n   if n>=
++	8:n-=8;out.append(b>>n&255)\n  elif c not in'=\\n':sh.err('base64: invalid input');exit(1)\n try:sh.out(bytes(out).decode())\n except(UnicodeError,ValueError):sh.err('base64: not text');exit(1)\nelse:\n b=t.encode();w=int(o.get('w',76));s=''\n for i in range(0,le
++	n(b),3):\n  p=b[i:i+3];v=int.from_bytes(p+b'\\x00'*(3-len(p)),'big');q=''.join([A[v>>k&63]for k in(18,12,6,0)])\n  s+=q[:len(p)+1]+'='*(3-len(p))\n  while w and len(s)>=w:print(s[:w]);s=s[w:]\n if s:sh.out(s+('\\n'if w else''))\n
+F	/usr/bin/cksum	373	af2f-6998
++	#!/usr/bin/python\nT=[]\nfor i in range(256):\n c=i<<24\n for k in range(8):c=(c<<1^79764919 if c&2147483648 else c<<1)&4294967295\n T.append(c)\nr=options('')[1]\nfor f in r or['-']:\n t=text(f)\n if t is None:continue\n b=t.encode();n=len(b);c=0\n for x in b:c=c<<8
++	&4294967295^T[c>>24^x]\n k=n\n while k:c=c<<8&4294967295^T[c>>24^k&255];k>>=8\n print(c^4294967295,n,*([f]if r else[]))\n
+F	/usr/bin/md5sum	1231	dd58-6007
++	#!/usr/bin/python\nfrom math import sin;K=[int(abs(sin(i+1))*4294967296)&4294967295 for i in range(64)]if abs(sin(1)-0.8414709848078965)<1e-15 else None\nS=(7,12,17,22,5,9,14,20,4,11,16,23,6,10,15,21);M=4294967295\ndef digest(b):\n i=len(b);b=b+b'\\x80'+b'\\x00'
++	*((55-i)%64)+(i*8).to_bytes(8,'little');g=[1732584193,4023233417,2562383102,271733878]\n for j in range(0,len(b),64):\n  m=[int.from_bytes(b[j+h:j+h+4],'little')for h in range(0,64,4)];a,n,c,d=g\n  for h in range(64):\n   if h<16:e=n&c|~n&d;f=h\n   elif h<32:e=
++	d&n|~d&c;f=5*h+1&15\n   elif h<48:e=n^c^d;f=3*h+5&15\n   else:e=c^(n|~d&M);f=7*h&15\n   e=(e&M)+a+K[h]+m[f]&M;k=S[(h>>4)*4+(h&3)];a,d,c,n=(d,c,n,n+(e<<k|e>>32-k)&M)\n  g=[g[0]+a&M,g[1]+n&M,g[2]+c&M,g[3]+d&M];sh.poll()\n return''.join(['%02x'%o for l in g for o 
++	in l.to_bytes(4,'little')])\n\no,r=options('c');me=argv[0].split('/')[-1]\nif'c'in o:\n bad=0\n for ln in lines(r[0]if r else'-'):\n  k=ln.find('  ');f=ln[k+2:];t=text(f);ok=t is not None and digest(t.encode())==ln[:k];print(f+(': OK'if ok else': FAILED'));bad+=
++	not ok\n if bad:sh.err(me+': WARNING: '+str(bad)+' computed checksum'+('s'if bad>1 else'')+' did NOT match');exit(1)\nelse:\n for f in r or['-']:\n  t=text(f)\n  if t is not None:print(digest(t.encode())+'  '+f)\n
+F	/usr/bin/sha256sum	1291	6f2f-75c8
++	#!/usr/bin/python\nM=4294967295;P=[];i=2\nwhile len(P)<64:\n if not[1 for p in P if i%p==0]:P.append(i)\n i+=1\ndef root(c,a):\n e,d=(0,1<<40)\n while d-e>1:\n  b=e+d>>1\n  if b**a<=c<<32*a:e=b\n  else:d=b\n return e&M\nK=[root(p,3)for p in P]\ndef digest(b):\n j=len(b)
++	;b=b+b'\\x80'+b'\\x00'*((55-j)%64)+(j*8).to_bytes(8,'big');h=[root(l,2)for l in P[:8]]\n def n(s,j):return s>>j|s<<32-j&M\n for k in range(0,len(b),64):\n  r=[int.from_bytes(b[k+i:k+i+4],'big')for i in range(0,64,4)];a,s,c,d,e,f,g,t=h\n  for i in range(64):\n   i
++	f i>15:o=r[i-15&15];p=r[i-2&15];r[i&15]=r[i&15]+(n(o,7)^n(o,18)^o>>3)+r[i-7&15]+(n(p,17)^n(p,19)^p>>10)&M\n   p=t+(n(e,6)^n(e,11)^n(e,25))+(e&f^~e&g)+K[i]+r[i&15];o=(n(a,2)^n(a,13)^n(a,22))+(a&s^a&c^s&c)\n   t,g,f,e,d,c,s,a=(g,f,e,d+p&M,c,s,a,p+o&M)\n  h=[l+m
++	&M for l,m in zip(h,(a,s,c,d,e,f,g,t))];sh.poll()\n return''.join(['%08x'%q for q in h])\n\no,r=options('c');me=argv[0].split('/')[-1]\nif'c'in o:\n bad=0\n for ln in lines(r[0]if r else'-'):\n  k=ln.find('  ');f=ln[k+2:];t=text(f);ok=t is not None and digest(t.e
++	ncode())==ln[:k];print(f+(': OK'if ok else': FAILED'));bad+=not ok\n if bad:sh.err(me+': WARNING: '+str(bad)+' computed checksum'+('s'if bad>1 else'')+' did NOT match');exit(1)\nelse:\n for f in r or['-']:\n  t=text(f)\n  if t is not None:print(digest(t.encode(
++	))+'  '+f)\n
+END	5	b6-bbc7

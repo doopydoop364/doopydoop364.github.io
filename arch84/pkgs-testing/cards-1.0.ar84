@@ -1,0 +1,23 @@
+AR84 1
+name cards
+version 1.0
+desc cards: flashcards; the ones you got wrong come back
+depends arch84>=0.0.8 edit
+groups apps
+needs 20000
+D	/usr/bin
+D	/usr/share
+D	/usr/share/applications
+F	/usr/bin/cards	2076	cd31-7014
++	#!/usr/bin/python\nfrom A84TK import App;import random;v=sh.vfs;D=sh.resolve('~/cards')\nif not v.isdir(D):v.mkdir(D)\nui=App(sh,'Cards')\nif not ui.ok():sh.err('cards: needs the whole screen');exit(1)\ndef load(b):\n d=[]\n for c in v.lines(b):\n  a=c.find('=')\n 
++	 if a>0 and c[a+1:].strip():d.append((c[:a].strip(),c[a+1:].strip()))\n return d\n\ndef wrapped(b,a):\n d=['']\n for c in b.split():\n  if d[-1]and len(d[-1])+len(c)>=30:d.append('')\n  d[-1]+=(' 'if d[-1]else'')+c\n return[[(c,a)]for c in d[:3]]\ndef wait(*b):\n a=
++	''\n while a not in b:a=ui.key()\n return a\ndef learn(f):\n a=load(D+'/'+f)\n if not a:ui.msg='no cards in it yet';return\n for c in range(len(a)-1,0,-1):d=random.randint(0,c);a[c],a[d]=(a[d],a[c])\n h=len(a);j=[]\n while a:\n  g,b=a.pop(0);i=[f+': '+str(len(a)+1)
++	+' left','']+wrapped(g,'w');ui.paint(i,'ENTER answer  CLEAR stop')\n  if wait('enter','clear')=='clear':return\n  ui.paint(i+['']+wrapped(b,'y'),'> knew it  < not yet');e=wait('right','left','clear')\n  if e=='clear':return\n  if e=='left':\n   a.insert(3,(g,b)
++	)\n   if g not in j:j.append(g)\n ui.paint(['',[('Done!','g')],'','%d of %d right at once'%(h-len(j),h)],'ENTER goes on');wait('enter','clear')\n\ndef add(b):\n while True:\n  c=ui.ask('Question (empty: done): ')\n  if not c or not c.strip():return\n  a=ui.ask('An
++	swer: ')\n  if a and a.strip():v.append(D+'/'+b,c.strip().replace('=','-')+' = '+a.strip()+'\\n')\nif len(argv)>1:\n if not v.isfile(D+'/'+argv[1]):sh.err('cards: no set '+argv[1]);exit(1)\n learn(argv[1]);ui.close();exit(0)\n\ni=0\nwhile True:\n names=[n for n in 
++	v.listdir(D)if v.isfile(D+'/'+n)];k,i=ui.choose([('+ new set','g')]+names,i,'ENTER learn  > more  CLEAR quit','clear right')\n if k=='clear':break\n if i==0:\n  n=(ui.ask('Name: ')or'').strip().replace('/','-')\n  if n:\n   if not v.exists(D+'/'+n):v.write(D+'/
++	'+n,'')\n   add(n)\n  continue\n n=names[i-1]\n if k=='enter':learn(n);continue\n k,c=ui.choose(['Add cards','Edit','Delete'],0,n)\n if k=='enter':\n  if c==0:add(n)\n  elif c==1:ui.run("edit '"+(D+'/'+n).replace("'","'\\\\''")+"'")\n  elif ui.yes('Delete '+n+'?'):v.
++	remove(D+'/'+n)\n\nui.close()\n
+F	/usr/share/applications/cards.desktop	49	a9c8-109c
++	Name=Cards\nExec=cards\nIcon=ok94miw4cokb8hg3b8na3\n
+END	5	2a6-1032

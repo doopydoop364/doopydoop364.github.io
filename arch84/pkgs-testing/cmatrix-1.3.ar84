@@ -1,0 +1,18 @@
+AR84 1
+name cmatrix
+version 1.3
+desc Falling green letters, a key stops them
+depends arch84>=0.0.7
+groups screensavers
+needs 20000
+D	/usr/bin
+D	/usr/share
+D	/usr/share/applications
+F	/usr/bin/cmatrix	850	bde9-7ce
++	#!/usr/bin/python\nfrom random import getrandbits,seed;from A84FS import now_ms;t=sh.term\nif not hasattr(t,'td'):print("cmatrix: needs the calculator's colour screen");raise SystemExit(1)\ntd=t.td;key=t.ti.get_key;L='abcdefghijklmnopqrstuvwxyz0123456789$+-*/
++	=<>#';R=11;seed(now_ms()or 1)\ndef randint(a,b):return a+getrandbits(16)%(b-a+1)\n\nt.reset();cols=[[-randint(0,20),randint(4,9),' ']for i in range(32)]\nwhile(key(0)or 32)==32:\n for x in range(randint(0,1),32,2):\n  c=cols[x];y=c[0]\n  if 0<=y<R:td.set_color(0,
++	170,0);td.draw_text(x*10,y*18+20,c[2])\n  y+=1;c[0]=y\n  if 0<=y<R:\n   c[2]=L[randint(0,len(L)-1)];td.set_color(0,0,0);td.fill_rect(x*10,y*18,10,18);td.set_color(200,255,200)\n   td.draw_text(x*10,y*18+20,c[2])\n  y-=c[1]\n  if 0<=y<R:td.set_color(0,0,0);td.fil
++	l_rect(x*10,y*18,10,18)\n  if y>=R:c[0]=-randint(0,8);c[1]=randint(4,9)\n\nt.reset()\n
+F	/usr/share/applications/cmatrix.desktop	67	b8d-1601
++	Name=Matrix\nExec=cmatrix\nIcon=kg5438g5e34gc63cgj435gjc3agq83egqp33\n
+END	5	1035-8855
