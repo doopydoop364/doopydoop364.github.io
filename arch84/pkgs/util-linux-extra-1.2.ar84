@@ -1,7 +1,7 @@
 AR84 1
 name util-linux-extra
-version 1.1
-desc cal column hexdump look
+version 1.2
+desc cal column hexdump look uuidgen
 depends arch84>=0.0.8
 groups base-extra
 needs 20000
@@ -21,4 +21,7 @@ F	/usr/bin/hexdump	648	faf8-bd69
 +	p)else 0))for k in range(0,len(p),2)];h='%07x '%i+' '.join(w);print(h+' '*(47-len(h)))\n\nif b:print(('%08x'if'C'in o else'%07x')%len(b))\n
 F	/usr/bin/look	165	e5ee-33ce
 +	#!/usr/bin/python\nr=options('')[1]\nif len(r)!=2:sh.err('usage: look WORD FILE');exit(2)\nst=1\nfor ln in lines(r[1]):\n if ln[:len(r[0])]==r[0]:print(ln);st=0\nexit(st)\n
-END	5	25e3-59f0
+F	/usr/bin/uuidgen	273	698d-5468
++	#!/usr/bin/python\nfrom A84PF import rand;b=list(rand(16))\nif not b:sh.err('uuidgen: no random numbers here (Arch84 runs in the Python app)');exit(1)\nb[6]=b[6]&15|64;b[8]=b[8]&63|128;h=''.join(['%02x'%c for c in b]);print('-'.join([h[:8],h[8:12],h[12:16],h[
++	16:20],h[20:]]))\n
+END	6	b69-be0c

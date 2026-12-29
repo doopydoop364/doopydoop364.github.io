@@ -1,0 +1,13 @@
+AR84 1
+name pwgen
+version 1.0
+desc pwgen: passwords from the chip's random number generator
+depends arch84>=0.0.9
+needs 18000
+D	/usr/bin
+F	/usr/bin/pwgen	773	8933-f4a8
++	#!/usr/bin/python\nfrom A84PF import rand;o,r=options('sy0A')\ntry:n=int(r[0])if r else 8;k=int(r[1])if len(r)>1 else 10 if sh._sink is None else 1\nexcept ValueError:n=0\nif not 1<=n<=200 or len(r)>2:sh.err('usage: pwgen [-sy0A] [LENGTH [HOW_MANY]]');exit(1)\n
++	sets=['abcdefghijklmnopqrstuvwxyz']\nif'A'not in o:sets.append('ABCDEFGHIJKLMNOPQRSTUVWXYZ')\n\nif'0'not in o:sets.append('0123456789')\nif'y'in o:sets.append('!"#$%&\\'()*+,-./:;<=>?@[]^_{|}~')\nall=''.join(sets);top=256//len(all)*len(all)\nwhile k>0:\n p=''\n whi
++	le len(p)<n:\n  b=rand(64)\n  if not b:sh.err('pwgen: no random numbers here (Arch84 runs in the Python app)');exit(1)\n  p+=''.join([all[c%len(all)]for c in b if c<top])\n p=p[:n]\n if n<len(sets)or not[s for s in sets if not[c for c in p if c in s]]:print(p);
++	k-=1\n
+END	2	1d5c-39c3
