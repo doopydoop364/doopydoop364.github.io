@@ -1,7 +1,7 @@
 ARCH84-REPO 2
 ascii	1.0	ascii-1.0.ar84	439	452b-8293				ascii	The printable ASCII table: ascii
 bricks	1.0	bricks-1.0.ar84	1288	d70c-6688	arch84>=0.0.9	games	20000	bricks	Bricks for chip8: 4 and 6 (or the arrows) move the paddle, CLEAR ends
-calc	1.2	calc-1.2.ar84	6257	354d-af35	arch84>=0.0.8	apps	25000	calc	calc: exact fractions, variables, 2pi, 5!, sin 30
+calc	1.3	calc-1.3.ar84	7101	1b0a-bc2d	arch84>=0.0.8	apps	25000	calc	calc: exact fractions, variables, 2pi, 5!, sin 30
 calendar	1.0	calendar-1.0.ar84	2768	5650-558d	arch84>=0.0.9	apps	18000	calendar	calendar: a month on the screen, with your own dates
 cards	1.0	cards-1.0.ar84	2515	e81-1316	arch84>=0.0.8 edit	apps	20000	cards	cards: flashcards; the ones you got wrong come back
 cc	1.0	cc-1.0.ar84	50124	43c4-d8b4	arch84>=0.0.9 crun	devel	140000	cc	A C compiler: cc hello.c makes a.out
@@ -20,19 +20,19 @@ hashsums	1.1	hashsums-1.1.ar84	4057	5e8b-bf12	arch84>=0.0.8	base-extra	22000	bas
 hello	1.0	hello-1.0.ar84	267	88a5-5791				hello	Prints a greeting: the first package installed over the internet
 mines	1.0	mines-1.0.ar84	4820	3fd6-c09c	arch84>=0.0.7	games	20000	mines	mines: Minesweeper in three sizes; ENTER opens, + puts a flag, the best times are kept
 notes	1.4	notes-1.4.ar84	3021	7f7d-bf09	arch84>=0.0.8 edit less	apps	22000	notes todo	notes and todo: short texts, and a list to tick off
-plot	1.0	plot-1.0.ar84	6158	2b24-56a7	arch84>=0.0.9		30000	plot	plot: graphs of functions and of data from a file or a pipe, with trace and zoom
-pwgen	1.0	pwgen-1.0.ar84	989	d7d8-3d44	arch84>=0.0.9		18000	pwgen	pwgen: passwords from the chip's random number generator
-qr	1.0	qr-1.0.ar84	4225	ae1d-e201	arch84>=0.0.9		20000	qr	qr: shows a text or a link as a QR code, for the camera of a phone
+plot	1.1	plot-1.1.ar84	7732	97ec-3e2b	arch84>=0.0.9		30000	plot	plot: graphs of functions and of data from a file or a pipe, with trace and zoom
+pwgen	1.1	pwgen-1.1.ar84	1963	2e78-71ca	arch84>=0.0.9		18000	pwgen	pwgen: passwords from the chip's random number generator
+qr	1.1	qr-1.1.ar84	4795	9dfc-9ba7	arch84>=0.0.9		20000	qr	qr: shows a text or a link as a QR code, for the camera of a phone
 quest	1.2	quest-1.2.ar84	9520	5439-a972	arch84>=0.0.8 edit findutils gawk grep man-db sed	education	12000	quest	learn Linux: 24 levels, each solved with real commands
-school	1.0	school-1.0.ar84	3862	ca4e-cefe	arch84>=0.0.8 edit		16000	grade homework timetable	school: homework with due dates, a timetable, and the grade you need on the next test
-settings	1.0	settings-1.0.ar84	1687	ce94-1387	arch84>=0.0.9	apps	20000	settings	settings: name, clock, prompt, desktop at start
+school	1.1	school-1.1.ar84	8483	d9e8-8a7d	arch84>=0.0.8 edit		16000	grade homework school timetable	school: homework with due dates, a timetable, and the grade you need on the next test
+settings	1.1	settings-1.1.ar84	4016	1ed-1346	arch84>=0.0.9	apps	20000	settings	settings: name, clock, colours, saving, switching off, updates and password in a menu
 snake	1.4	snake-1.4.ar84	2471	1393-fc62	arch84>=0.0.7	games	30000	snake	Snake: arrows steer, CLEAR quits, the best score is kept
-solve	1.1	solve-1.1.ar84	5793	e10f-f361	arch84>=0.0.8	apps	25000	solve	solve equations up to x^2 and systems, with the steps
-stats	1.1	stats-1.1.ar84	2102	9ec-99bc	arch84>=0.0.8	apps	15000	stats	mean, median, quartiles, deviation; the line through points
-timer	1.0	timer-1.0.ar84	4535	4b64-640b	arch84>=0.0.9		9000	pomodoro stopwatch timer	timer: counts down in big digits and flashes at the end; also stopwatch and pomodoro
+solve	1.2	solve-1.2.ar84	6814	33a3-3b41	arch84>=0.0.8	apps	25000	solve	solve equations up to x^2 and systems, with the steps
+stats	1.2	stats-1.2.ar84	3243	5908-80c	arch84>=0.0.8	apps	15000	stats	mean, median, quartiles, deviation; the line through points
+timer	1.1	timer-1.1.ar84	5616	7202-b659	arch84>=0.0.9		9000	pomodoro stopwatch timer	timer: counts down in big digits and flashes at the end; also stopwatch and pomodoro
 tldr	1.0	tldr-1.0.ar84	4706	832a-6055	arch84>=0.0.9		9000	tldr	tldr: a few examples for a command, ready to use. For more, man
 tree	1.2	tree-1.2.ar84	945	23a8-22b1	arch84>=0.0.8	base-extra	18000	tree	tree: folders and files as a tree
-units	1.0	units-1.0.ar84	5532	165e-6d0b	arch84>=0.0.8		14000	const units	units: calculate with units, 60 km/h in m/s; const: constants of physics and chemistry
+units	1.1	units-1.1.ar84	7414	2280-c71c	arch84>=0.0.8		14000	const units	units: calculate with units, 60 km/h in m/s; const: constants of physics and chemistry
 util-linux-extra	1.2	util-linux-extra-1.2.ar84	3085	4a3a-c18d	arch84>=0.0.8	base-extra	20000	cal column hexdump look uuidgen	cal column hexdump look uuidgen
 write	1.0	write-1.0.ar84	3878	956a-c337	arch84>=0.0.8	apps	24000	write	write: a text writer with word wrap and a list of your texts
 arch84	0.0.9	1798656392.d973673	637499	native					Arch84 itself

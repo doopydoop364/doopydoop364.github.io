@@ -1,0 +1,20 @@
+AR84 1
+name pwgen
+version 1.1
+desc pwgen: passwords from the chip's random number generator
+depends arch84>=0.0.9
+needs 18000
+D	/usr/bin
+D	/usr/share
+D	/usr/share/applications
+F	/usr/bin/pwgen	1568	be4-e730
++	#!/usr/bin/python\nfrom A84PF import rand\ndef app():\n if not hasattr(sh.term,'translate'):return False\n from A84SX import capture;from A84TK import App;g=App(sh,'Password')\n if not g.ok():return False\n d=12;f=[True,True,False];e='';a=0\n while True:\n  if not
++	 e:e=capture(sh,'pwgen -s'+(''if f[0]else'A')+(''if f[1]else'0')+('y'if f[2]else'')+' '+str(d)+' 1 2>&1')\n  c,a=g.choose([('another one','g'),'length      < '+str(d)+' >']+[('[x] 'if f[b]else'[ ] ')+('capitals','digits','signs')[b]for b in range(3)]+['']+[
++	(e[b:b+g.w-2],'y')for b in range(0,len(e),g.w-2)],a,'ENTER changes  CLEAR quit','clear left right')\n  if c=='clear':break\n  if a==1 and c!='enter':d=max(4,min(60,d+(1 if c=='right'else-1)))\n  elif 1<a<5:f[a-2]=not f[a-2]\n  elif a:continue\n  e=''\n g.close()
++	;return True\n\nif not argv[1:]and sh.stdin is None and app():exit(0)\no,r=options('sy0A')\ntry:n=int(r[0])if r else 8;k=int(r[1])if len(r)>1 else 10 if sh._sink is None else 1\nexcept ValueError:n=0\nif not 1<=n<=200 or len(r)>2:sh.err('usage: pwgen [-sy0A] [LE
++	NGTH [HOW_MANY]]');exit(1)\nsets=['abcdefghijklmnopqrstuvwxyz']\nif'A'not in o:sets.append('ABCDEFGHIJKLMNOPQRSTUVWXYZ')\n\nif'0'not in o:sets.append('0123456789')\nif'y'in o:sets.append('!"#$%&\\'()*+,-./:;<=>?@[]^_{|}~')\nall=''.join(sets);top=256//len(all)*len
++	(all)\nwhile k>0:\n p=''\n while len(p)<n:\n  b=rand(64)\n  if not b:sh.err('pwgen: no random numbers here (Arch84 runs in the Python app)');exit(1)\n  p+=''.join([all[c%len(all)]for c in b if c<top])\n p=p[:n]\n if n<len(sets)or not[s for s in sets if not[c for c
++	 in p if c in s]]:print(p);k-=1\n
+F	/usr/share/applications/pwgen.desktop	55	2129-12f2
++	Name=Passwd\nExec=pwgen\nIcon=dya44eym44eyc3c4y6gohkgl47\n
+END	5	2cbf-6e16
