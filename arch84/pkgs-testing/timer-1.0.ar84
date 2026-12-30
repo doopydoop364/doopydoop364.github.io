@@ -1,0 +1,29 @@
+AR84 1
+name timer
+version 1.0
+desc timer: counts down in big digits and flashes at the end; also stopwatch and pomodoro
+depends arch84>=0.0.9
+needs 9000
+D	/usr/bin
+F	/usr/bin/pomodoro	124	b107-27e1
++	#!/bin/sh\n# pomodoro [WORK [BREAK]]: 25 minutes of work, 5 of break; each fourth break is three times as long\ntimer -p "$@"\n
+F	/usr/bin/stopwatch	97	e576-1f3b
++	#!/bin/sh\n# stopwatch: ENTER stops and goes on, + a lap, CLEAR ends and prints the laps\ntimer -s\n
+F	/usr/bin/timer	3865	4539-6c44
++	#!/usr/bin/python\nimport time;from A84FS import now_ms,ms_since;SEG=(119,36,93,109,46,107,123,37,127,111)\nGREEN,ORANGE,BLUE=((110,220,110),(240,170,60),(90,170,255))\ndef seconds(d):\n if':'in d:\n  c=0\n  for e in d.split(':'):\n   if not e.isdigit()or(c and i
++	nt(e)>59):raise ValueError\n   c=c*60+int(e)\n  return c\n if d.isdigit():return int(d)*60\n c=0;b=''\n for a in d:\n  if a.isdigit():b+=a\n  else:\n   if a not in'hms':raise ValueError\n   c+=int(b)*(3600 if a=='h'else 60 if a=='m'else 1);b=''\n if b:raise ValueErr
++	or\n return c\n\ndef words(c,tenths=False):\n b=c//1000;a='%d:%02d'%(b//60,b%60)if b<3600 else'%d:%02d:%02d'%(b//3600,b//60%60,b%60)\n return a+('.'+str(c//100%10)if tenths else'')\nclass Face:\n def __init__(a):a.was='';a.c=None\n def clear(b,a):td.set_color(*a);
++	td.fill_rect(0,0,320,210);b.was=''\n def show(n,f,b):\n  if len(f)!=len(n.was)or b!=n.c:n.clear((0,0,0));n.c=b\n  l=n.was or' '*len(f);n.was=f;j=len([h for h in f if h.isdigit()]);g=min(56,(300-14*(len(f)-j))//j-10);a=g//5\n  h=(320-j*(g+10)-14*(len(f)-j))//2+
++	5;i=90-g\n  for c in range(len(f)):\n   if not f[c].isdigit():\n    if f[c]!=l[c]:\n     td.set_color(*b)\n     for d in(g//2,g*3//2)if f[c]==':'else(2*g-a,):td.fill_rect(h,i+d,a,a)\n    h+=14;continue\n   if f[c]==l[c]:h+=g+10;continue\n   k=SEG[int(f[c])];m=SEG[
++	int(l[c])]if l[c].isdigit()else 0\n   for step in(0,1):\n    for e in range(7):\n     if(k if step else m&~k)>>e&1:\n      td.set_color(*(b if step else(0,0,0)))\n      if e in(0,3,6):td.fill_rect(h,i+(0,g-a//2,2*g-a)[e//3],g,a)\n      else:td.fill_rect(h if e i
++	n(1,4)else h+g-a,i+(0 if e<3 else g),a,g)\n   h+=g+10\n\ndef line(a,y=207):td.set_color(0,0,0);td.fill_rect(0,y-17,320,20);td.set_color(200,200,200);td.draw_text(8,y,a)\ndef flash(d):\n for a in range(60):\n  face.clear((255,255,255)if a%2 else(200,60,40));td.se
++	t_color(*((0,0,0)if a%2 else(255,255,255)));td.draw_text(8,110,d)\n  for b in range(10):\n   c=ti.get_key(0)\n   if c and c!=32:return c==45\n   time.sleep(0.05)\n line('Any key');return ti.get_key(1)==45\n\ndef count(h,a,text):\n j=0;l=now_ms();e=True;k=None;g=[]
++	;f='ENTER stop  '+('+ lap  'if h is None else'')+'CLEAR end'\n while True:\n  d=j+(ms_since(l)if e else 0)\n  if h is not None and d>=h:return True\n  c=words(d,True)if h is None else words(h-d+999)\n  if c!=k:\n   i=len(c)!=len(face.was);face.show(c,a)\n   if i:
++	\n    line(f)\n    if text:line(text,180)\n   k=c\n  b=ti.get_key(0)\n  if b==45:LAPS[:]=g+[d];return False\n  if b==105:\n   if e:j=d\n   l=now_ms();e=not e;f=('ENTER stop  'if e else'ENTER go on  ')+('+ lap  'if h is None else'')+'CLEAR end';line(f)\n  if b==85 a
++	nd h is None and e:g.append(d);text='Lap '+str(len(g))+': '+words(d-(g[-2]if len(g)>1 else 0),True);line(text,180)\n  time.sleep(0.03)\n\ndef parse(a):\n if a==['-s']:return\n if a[:1]==['-p']:\n  b=[int(c)for c in a[1:]]+[25,5][len(a)-1:]\n  if len(b)!=2 or min(
++	b)<1 or max(b)>600:raise ValueError\n  return b\n b=seconds(a[0])if len(a)==1 else 0\n if not 0<b<360000:raise ValueError\n return b\ndef run(b):\n if b is None:count(None,GREEN,'');return 0\n if isinstance(b,list):\n  a=0\n  while True:\n   a+=1\n   if not count(b[0
++	]*60000,ORANGE,'Work '+str(a))or flash('Break!'):return 0\n   if not count(b[1]*(180000 if a%4==0 else 60000),BLUE,'Break')or flash('Back to work!'):return 0\n if not count(b*1000,GREEN,''):return 1\n flash('Time is up: '+argv[1]);return 0\n\ntd=getattr(sh.term
++	,'td',None);ti=getattr(sh.term,'ti',None);LAPS=[];st=2\nif td is None or not hasattr(td,'fill_rect'):sh.err('timer: needs the screen of the calculator')\nelse:\n face=Face()\n try:n=parse(argv[1:])\n except ValueError:sh.err('timer: 10 (minutes), 1:30, 90s or 1
++	h20m; pomodoro WORK BREAK in minutes');exit(2)\n try:st=run(n)\n finally:sh.term.reset()\n for i in range(len(LAPS)):\n  if argv[1:]==['-s']:\n   print(('Lap '+str(i+1)+'  '+words(LAPS[i]-(LAPS[i-1]if i else 0),True)+'  at 'if i<len(LAPS)-1 else'Total ')+words(
++	LAPS[i],True))\n\nexit(st)\n
+END	4	2165-60e7

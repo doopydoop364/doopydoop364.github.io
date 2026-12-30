@@ -1,0 +1,25 @@
+AR84 1
+name qr
+version 1.0
+desc qr: shows a text or a link as a QR code, for the camera of a phone
+depends arch84>=0.0.9
+needs 20000
+D	/usr/bin
+F	/usr/bin/qr	3871	9b5f-4f33
++	#!/usr/bin/python\nCORRECTION=((7,10,15,20,26,18,20,24,30,18),(10,16,26,18,24,16,18,22,22,26))\nBLOCKS=((1,1,1,1,1,2,2,2,2,4),(1,1,1,2,2,4,4,4,5,5));WORDS=(26,44,70,100,134,172,196,242,292,346);MARK,DARK=(2,1)\ndef room(b,a):return WORDS[b-1]-CORRECTION[a][b-
++	1]*BLOCKS[a][b-1]\ndef words(a,m,i):\n t=room(m,i);p=4<<(8 if m<10 else 16)|len(a);j=12 if m<10 else 20\n if max(a)>127:p|=1818<<j;j+=12\n b=bytearray()\n for n in a:\n  p=p<<8|n;j+=8\n  while j>=8:j-=8;b.append(p>>j&255);p&=(1<<j)-1\n if len(b)<t:b.append(p<<8-j&
++	255)\n v=236\n while len(b)<t:b.append(v);v^=236^17\n q=bytearray(512);r=bytearray(256);n=1\n for f in range(255):q[f]=q[f+255]=n;r[n]=f;n=n<<1^(285 if n>127 else 0)\n c=CORRECTION[i][m-1];e=bytearray(c);e[-1]=1\n for f in range(c):\n  for g in range(c):e[g]=(q[r
++	[e[g]]+f]if e[g]else 0)^(e[g+1]if g+1<c else 0)\n h=BLOCKS[i][m-1];size=t//h;s=t%h;w=[];o=0\n for f in range(h):\n  k=b[o:o+size+(f>=h-s)];o+=len(k);l=bytearray(c)\n  for n in k:\n   d=n^l[0]\n   for g in range(c):l[g]=(l[g+1]if g+1<c else 0)^(q[r[d]+r[e[g]]]if 
++	d and e[g]else 0)\n  w.append((k,l))\n u=bytearray()\n for f in range(size+1):\n  for k,l in w:\n   if f<len(k):u.append(k[f])\n for f in range(c):\n  for k,l in w:u.append(l[f])\n return u\n\ndef grid(h):\n e=17+4*h;f=bytearray(e*e)\n def l(i,j,k):f[j*e+i]=MARK|k\n fo
++	r d in range(e):l(6,d,d+1&1);l(d,6,d+1&1)\n for a,b in((3,3),(e-4,3),(3,e-4)):\n  for j in range(max(0,b-4),min(e,b+5)):\n   for i in range(max(0,a-4),min(e,a+5)):l(i,j,int(max(abs(i-a),abs(j-b))not in(2,4)))\n c=[]if h<2 else[6,10+4*h]if h<7 else[6,8+2*h,10+4
++	*h]\n for b in c:\n  for a in c:\n   if(a,b)not in((6,6),(6,e-7),(e-7,6)):\n    for j in range(-2,3):\n     for i in range(-2,3):l(a+i,b+j,int(max(abs(i),abs(j))!=1))\n if h>6:\n  g=h\n  for d in range(12):g=g<<1^(g>>11)*7973\n  g|=h<<12\n  for d in range(18):l(e-11
++	+d%3,d//3,g>>d&1);l(d//3,e-11+d%3,g>>d&1)\n form(f,e,0,0);return(f,e)\n\ndef form(f,e,d,h):\n b=(0 if d else 8)|h;g=b\n for c in range(10):g=g<<1^(g>>9)*1335\n g=(b<<10|g)^21522\n for c in range(15):\n  a=MARK|g>>c&1;f[(c if c<6 else c+1 if c<8 else e-15+c)*e+8]=a
++	;f[8*e+(e-1-c if c<8 else 7 if c==8 else 14-c)]=a\n f[(e-8)*e+8]=MARK|DARK\ndef fill(d,c,e):\n b=0;most=len(e)*8;f=c-1;h=True\n while f>0:\n  if f==6:f=5\n  for g in range(c-1,-1,-1)if h else range(c):\n   for a in(g*c+f,g*c+f-1):\n    if not d[a]&MARK:\n     if b<
++	most and e[b>>3]>>7-(b&7)&1:d[a]=DARK\n     b+=1\n  h=not h;f-=2\n\ndef dark(a,b,c):\n if a<4:return(b+c)%2==0 if a==0 else c%2==0 if a==1 else b%3==0 if a==2 else(b+c)%3==0\n return(c//2+b//3)%2==0 if a==4 else b*c%6==0 if a==5 else b*c%6<3 if a==6 else(b+c+b*c
++	%3)%2==0\ndef cover(f,e):\n l=None\n for d in range(8):\n  h=0\n  for a in range(2,e,5):\n   g=c=-1\n   for b in range(e):\n    k=f[a*e+b];k=k&1^(not k&MARK and dark(d,b,a));h+=k==g;g=k;k=f[b*e+a];k=k&1^(not k&MARK and dark(d,a,b));h+=k==c\n    c=k\n  if l is None o
++	r h<l[0]:l=(h,d)\n d=l[1]\n for j in range(e):\n  for i in range(e):\n   if not f[j*e+i]&MARK and dark(d,i,j):f[j*e+i]^=1\n return d\n\ndef code(a):\n for e in range(1,11):\n  for b in(1,0):\n   if len(a)+(2 if e<10 else 3)+(max(a)>127)<=room(e,b):d,c=grid(e);fill(d
++	,c,words(a,e,b));form(d,c,b,cover(d,c));return(d,c)\ndef draw(td,g,e):\n f=210//(e+8);a=(320-e*f)//2;b=(210-e*f)//2;td.set_color(255,255,255);td.fill_rect(0,0,320,210);td.set_color(0,0,0)\n for i in range(e):\n  c=None\n  for h in range(e+1):\n   d=h<e and g[i*e
++	+h]&1\n   if d and c is None:c=h\n   elif not d and c is not None:td.fill_rect(a+c*f,b+i*f,(h-c)*f,f);c=None\n\ns=' '.join(argv[1:])\nif not s and sh.stdin is not None:s='\\n'.join(lines()).rstrip('\\n')\ntd=getattr(sh.term,'td',None)\nif not s:sh.err('usage: qr TE
++	XT, or COMMAND | qr');exit(2)\nif td is None or not hasattr(td,'fill_rect'):sh.err('qr: needs the screen of the calculator');exit(1)\nb=s.encode();r=code(b)\nif r is None:sh.err('qr: '+str(len(b))+' bytes, 271 fit');exit(1)\n\ndraw(td,*r)\nwhile sh.term.ti.get_k
++	ey(1)==32:pass\nsh.term.reset()\n
+END	2	a724-de80
