@@ -1,0 +1,32 @@
+AR84 1
+name plot
+version 1.0
+desc plot: graphs of functions and of data from a file or a pipe, with trace and zoom
+depends arch84>=0.0.9
+needs 30000
+D	/usr/bin
+F	/usr/bin/plot	5733	ced4-a0f8
++	#!/usr/bin/python\nimport sys;from math import floor,log;N=160;H=192;COL=((90,170,255),(255,110,90),(110,220,110),(240,200,60),(255,255,255))\ndef die(a,st=1):sh.err('plot: '+a);exit(st)\ndef samples(a,g,f):\n d=[];b={}\n for c in range(N+1):\n  b['x']=g+(f-g)*c
++	/N\n  try:e=C.value(a,b);e=e if e-e==0 else None\n  except(ValueError,ZeroDivisionError,OverflowError):e=None\n  d.append(e)\n return d\n\ndef limits(n,m):\n f=list(m)\n for h in n:\n  g=sorted([i for i in h if i is not None])\n  if not g:continue\n  a,b=(g[len(g)//4
++	],g[len(g)*3//4]);k,j=(g[0],g[-1])\n  for i in(k,j):\n   d=h.index(i);l=[h[e]if i>0 else-h[e]for e in(d-1,d+1)if 0<=e<=N and h[e]is not None]\n   if l and max(l)<0.55*abs(i)and(b-a>0.0001*(g[-1]-g[0])):k,j=(max(k,a-4*(b-a)),min(j,b+4*(b-a)))\n  f+=[k,j]\n if no
++	t f:return(-1.0,1.0)\n k,j=(min(f),max(f));c=(j-k)*0.05 or abs(j)*0.1 or 1.0;return(k-c,j+c)\n\ndef step(a):b=10.0**floor(log(a)/log(10)+0.0001);return b/5 if a/b<2 else b/2 if a/b<5 else b\ndef cut(b,c,d,e):\n if c>e:b,c,d,e=(d,e,b,c)\n if e<0 or c>H-1:return N
++	one\n a=(d-b)/(e-c)if e>c else 0\n if c<0:b,c=(b-a*c,0)\n if e>H-1:d,e=(d-a*(e-H+1),H-1)\n return(int(b+0.5),int(c+0.5),int(d+0.5),int(e+0.5))\ndef join(b,c,d,e):\n a=cut(b,c,d,e)\n if a:td.draw_line(*a)\n\ndef px(a):return(a-w[0])*2*N/(w[1]-w[0])\ndef py(a):return 
++	min(max((w[3]-a)*(H-1)/(w[3]-w[2]),-9999.0),9999.0)\ndef grid(l=0,r=319,o=0,u=H-1):\n for g,f,h in((w[0],w[1],0),(w[2],w[3],1)):\n  a=step(f-g)\n  for b in range(int(floor(g/a)),int(floor(f/a))+1):\n   c=b*a\n   if c<g:continue\n   td.set_color(*((130,130,130)if 
++	b==0 else(45,45,45)))\n   if h:\n    e=int(py(c)+0.5)\n    if o<=e<=u:td.draw_line(l,e,r,e)\n   else:\n    d=min(319,int(px(c)+0.5))\n    if l<=d<=r:td.draw_line(d,o,d,u)\n\ndef curves(l=0,r=319):\n for d in range(len(ys)):\n  td.set_color(*COL[d]);e=ys[d]\n  for c i
++	n range(max(0,l//2-1),min(N,r//2+1)):\n   a,b=(e[c],e[c+1])\n   if a is None or b is None or(a>w[3]and b<w[2])or(a<w[2]and b>w[3]):continue\n   join(2*c,py(a),min(319,2*c+2),py(b))\n if pts:\n  td.set_color(*COL[4]);h=None\n  for f,g in pts:\n   a,b=(px(f),py(g))
++	\n   if l-2<=a<=r+2 and-1<=a<=320 and(0<=b<H):td.fill_rect(max(0,int(a)-1),max(0,int(b)-1),3,3)\n   if lines_too and h and(0<=a<320)and(0<=h[0]<320)and(min(a,h[0])<=r+1)and(max(a,h[0])>=l-1):join(h[0],h[1],a,b)\n   h=(a,b)\n\ndef note(b,a):td.set_color(0,0,0);t
++	d.fill_rect(0,H,320,210-H);td.set_color(*(COL[a]if a is not None else(170,170,170)));td.draw_text(0,210,b)\ndef cross(d,e,c):\n if e<len(ys):j,k=(w[0]+(w[1]-w[0])*d/N,ys[e][d])\n else:j,k=pts[d]\n if k is not None and 0<=px(j)<=320 and(0<=py(k)<H):\n  a,b=(min(
++	319,int(px(j)+0.5)),int(py(k)+0.5));f,h,g,i=(max(0,a-5),min(319,a+5),max(0,b-5),min(H-1,b+5))\n  td.set_color(*(c or(0,0,0)));td.draw_line(f,b,h,b);td.draw_line(a,g,a,i)\n  if c is None:grid(f,h,g,i);curves(f,h)\n return'x %.5g  y '%j+('none'if k is None else
++	'%.5g'%k)\n\no=argv[1:];data=None;lines_too=False\nwhile o and o[0]in('-d','-l'):\n if o.pop(0)=='-l':lines_too=True\n elif not o:die('-d needs a file (- is a pipe)',2)\n else:data=o.pop(0)\nif data is None and sh.stdin is not None:data='-'\npts=[]\nif data is not 
++	None:\n if data!='-'and(not sh.vfs.isfile(sh.resolve(data))):die('no such file: '+data)\n for l in lines()if data=='-'else lines(data):\n  try:f=[float(x)for x in l.replace(',',' ').replace(';',' ').split()[:2]]\n  except ValueError:continue\n  if f:pts.append(
++	(f[0],f[1])if len(f)>1 else(len(pts)+1.0,f[0]))\n if not pts:die('no numbers in '+('the pipe'if data=='-'else data))\n\nif not o and(not pts):die("usage: plot [-l] [-d FILE] 'sin(x)' ... [FROM TO [LOW HIGH]]",2)\ntry:C=sh.helper('CAS84C')\nexcept ImportError:di
++	e('needs a newer Arch84: sudo pacman -Syu, then reboot')\ntry:\n r=[]\n while o and len(r)<4:\n  a=C.read(o[-1].replace(' ',''))if o[-1][:2]!='y='else None\n  if a is None or C.letters(a):break\n  r.insert(0,float(C.value(a,{})));o.pop()\n if len(r)%2:o.append('%
++	.9g'%r.pop(0))\n if not o and(not pts)and(len(r)==4):die("which function? For example plot 'sin(x)' -5 5",2)\n if len(o)>4:die('at most 4 curves')\n fs=[]\n for q in o:\n  q=q.replace(' ','');a=C.read(q[2:]if q[:2]=='y='else q)\n  for x in C.letters(a):\n   if x!
++	='x':die('only x, not '+x)\n  fs.append(a)\n if not fs and(not pts):die("which function? For example plot 'sin(x)' -5 5",2)\n if r and r[0]>=r[1]or(len(r)==4 and r[2]>=r[3]):die('FROM has to be less than TO',2)\n t=sh.term\n if not hasattr(t,'td'):die("needs th
++	e calculator's screen")\n td=t.td\n if r:w=r[:2]\n elif pts:x=[p[0]for p in pts];d=(max(x)-min(x))*0.05 or 1.0;w=[min(x)-d,max(x)+d]\n else:w=[-10.0,10.0]\n w+=[0.0,0.0];key=t.ti.get_key;bar=getattr(t.ti,'bar',None)\n if bar:bar('plot '+' '.join(o)if o else'plot
++	 '+data)\n k,at=(0,None)\n while True:\n  note('...',None);ys=[samples(a,w[0],w[1])for a in fs]\n  if len(r)==4:w[2:]=r[2:]\n  else:w[2:]=limits(ys,[p[1]for p in pts if w[0]<=p[0]<=w[1]])\n  td.set_color(0,0,0);td.fill_rect(0,0,320,210);grid();curves();note('x %
++	.4g to %.4g  y %.4g to %.4g'%tuple(w),None)\n  while True:\n   c=key(1)\n   if c in(45,85,75):break\n   many=len(fs)+(1 if pts else 0)\n   if c not in(24,26,25,34):continue\n   if at is not None:cross(at,k,None)\n   if c in(25,34)and at is not None:k=(k+(1 if c==
++	34 else-1))%many;at=None\n   n=N+1 if k<len(fs)else len(pts)\n   if at is None:at=n//2\n   elif c in(24,26):at=min(max(at+(2 if n>N else 1)*(1 if c==26 else-1),0),n-1)\n   note(cross(at,k,(255,255,255)if k<len(fs)else COL[1]),k if k<len(fs)else 4)\n  if c==45:b
++	reak\n  m=(w[0]+w[1])/2\n  if at is not None:m=w[0]+(w[1]-w[0])*at/N if k<len(fs)else pts[at][0]\n  d=(w[1]-w[0])*(0.25 if c==85 else 1.0)\n  if 0.0001*(abs(m)+0.001)<d<1000000.0:w[:2]=[m-d,m+d]\n  at=None\n if bar:bar('ARCH84')\n t.reset()\nexcept C.Bad as e:die(
++	str(e))\nexcept ZeroDivisionError:die('divide by zero')\nfinally:C=None;sys.modules.pop('CAS84C',None)\n
+END	2	dc24-52fa
