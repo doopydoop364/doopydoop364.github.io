@@ -1,0 +1,29 @@
+AR84 1
+name tldr
+version 1.0
+desc tldr: a few examples for a command, ready to use. For more, man
+depends arch84>=0.0.9
+needs 9000
+D	/usr/bin
+D	/usr/share
+D	/usr/share/tldr
+F	/usr/bin/tldr	479	d2c5-9948
++	#!/usr/bin/python\nnames=[];found=[];show=False\nfor l in lines('/usr/share/tldr/pages'):\n if l[:2]=='@ ':\n  name,what=l[2:].split(' ',1);names.append(name);show=name in argv[1:]\n  if show:\n   if found:print('')\n   found.append(name);print(name+': '+what)\n e
++	lif show:text,line=l.split('\\t');print(text+':');print('  '+line.lstrip('!'))\n\nif len(argv)<2:print(' '.join(names))\nst=0\nfor a in argv[1:]:\n if a not in found:sh.err('tldr: nothing about '+a+'. Try: man '+a);st=1\nexit(st)\n
+F	/usr/share/tldr/pages	3703	3ee4-d18b
++	@ alias a short name for a command\nMake one\talias ll='ls -l'\nShow them all\talias\n@ awk works on the words of each line\nThe second word\tawk '{print $2}' marks.txt\nAdd up a column\tawk '{s += $2} END {print s}' marks.txt\nOnly lines with a number above 80\tawk 
++	'$2 > 80' marks.txt\n@ bc a calculator with as many digits as you like\nTwenty digits\tbc <<< 'scale=20; 1/3'\nBig numbers\tbc <<< '2^100'\n@ cat shows files\nA file\tcat list.txt\nWith line numbers\tcat -n list.txt\nWrite one; CLEAR on an empty line ends\t!cat > new.
++	txt\n@ cd goes to a folder\nInto a folder\tcd school\nOne up\tcd ..\nHome\tcd\nBack to where you were\tcd -\n@ chmod who may do what with a file\nMake a script a program\tchmod +x hello.sh\nOnly you may read it\tchmod 600 list.txt\n@ cp copies\nA file\tcp list.txt copy.txt
++	\nA folder with all in it\tcp -r school backup\nAsk before writing over something\t!cp -i list.txt copy.txt\n@ cut takes parts out of lines\nThe first word\tcut -d ' ' -f 1 marks.txt\nThe first three letters\tcut -c 1-3 list.txt\n@ date the date and the time\nNow\tdat
++	e\nSet it\t!date -s '2027-01-31 14:30'\nOnly the day of the week\tdate +%A\n@ df how full the storage is\nIn thousands\tdf -h\n@ du how much files take\nEach folder here\tdu -h\nOnly the sum\tdu -sh school\n@ edit the editor\nOpen or make a file; CLEAR, then wq saves an
++	d leaves\t!edit list.txt\nNotes that calculate\t!edit -c sums.calc\n@ find looks for files\nBy name\tfind . -name '*.txt'\nOnly folders\tfind . -type d\n@ for does something for each word\nEach text file\tfor f in *.txt; do echo $f; done\nCount\tfor i in 1 2 3; do echo
++	 $i; done\n@ grep finds lines\nWith a word\tgrep apple list.txt\nCapitals do not matter\tgrep -i APPLE list.txt\nIn all files below here\tgrep -r apple .\nLines without it\tgrep -v apple list.txt\nHow many\tgrep -c apple list.txt\n@ head the first lines\nTen of them\the
++	ad list.txt\nThree\thead -n 3 list.txt\n@ history what you typed\nAll of it\thistory\n@ kill ends a job\nSee the jobs first\tjobs\nEnd number 1\t!kill %1\n@ less reads a long text; q or CLEAR ends\nA file\t!less list.txt\nSeveral, one after the other\t!less list.txt mark
++	s.txt\n@ ls what is in a folder\nHere\tls\nWith size and date\tls -l\nThe hidden ones too\tls -a\n@ man the manual\nOf a command\t!man grep\n@ mkdir makes folders\nOne\tmkdir maths\nOne in another, both new\tmkdir -p physics/notes\n@ mv moves or renames\nRename\tmv list.txt
++	 fruit.txt\nInto a folder\tmv marks.txt school\n@ pacman installs programs\nGet the list of today\t!sudo pacman -Sy\nBring all up to date\t!sudo pacman -Syu\nInstall\t!sudo pacman -S plot\nRemove\t!sudo pacman -R plot\nLook for one\t!pacman -Ss graph\nWhat is installed\t
++	pacman -Q\n@ python runs programs\nA calculation\tpython -c 'print(2 ** 64)'\nA file\t!python game.py\n@ rm deletes. There is no way back\nA file\trm list.txt\nA folder with all in it\trm -r school\nAsk first\t!rm -i marks.txt\n@ sed changes text on its way\nOne word fo
++	r another\tsed 's/apple/pear/' list.txt\nEach time it comes\tsed 's/a/A/g' list.txt\nIn the file itself\tsed -i 's/apple/pear/' list.txt\nLines 2 to 3\tsed -n '2,3p' list.txt\n@ seq counts\n1 to 5\tseq 5\n0 to 10 in steps of 2\tseq 0 2 10\n@ sort sorts lines\nBy letters
++	\tsort list.txt\nBy the number in column 2\tsort -k 2 -n marks.txt\nBackwards\tsort -r list.txt\n@ sudo does something as root\nOne command\t!sudo pacman -Syu\n@ tail the last lines\nTwo of them\ttail -n 2 list.txt\n@ tr changes single letters\nTo capitals\ttr a-z A-Z <
++	 list.txt\nWithout spaces\ttr -d ' ' < marks.txt\n@ uniq joins equal lines that follow each other\nHow often each line comes\tsort list.txt | uniq -c\n@ wc counts\nLines\twc -l list.txt\nWords\twc -w list.txt\n@ while goes on as long as something is true\nCount down\ti
++	=3; while [ $i -gt 0 ]; do echo $i; i=$((i-1)); done\nEach line of a file\twhile read l; do echo "> $l"; done < list.txt\n
+END	5	9423-5d31
