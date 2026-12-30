@@ -1,0 +1,27 @@
+AR84 1
+name crun
+version 1.0
+desc Runs what the C compiler made: ./a.out or crun [-m KILOBYTES] PROGRAM
+depends arch84>=0.0.9
+groups devel
+needs 30000
+D	/usr/bin
+F	/usr/bin/crun	4318	60c5-3d5
++	#!/usr/bin/python\nfrom A84FS import VFSError,ms_since,now_ms;FRAMES=500\nWHY={16:('Segmentation fault',139),17:('Floating point exception (division by zero)',136),18:('Stack overflow (or too little memory: crun -m)',139),19:('Illegal instruction',132),20:('
++	Aborted',134)}\nclass Bad(Exception):pass\ndef u32(a,b):return a[b]|a[b+1]<<8|a[b+2]<<16|(a[b+3]&63)<<24\n\ndef int32(a,b):c=a[b]|a[b+1]<<8|a[b+2]<<16|a[b+3]<<24;return c-(1<<32)if c>>31 else c\ndef store(a,b,d):\n for c in range(4):a[b+c]=d>>8*c&255\ndef load(d,
++	lines,size):\n c=f=None;a=0\n for e in lines:\n  if e[:2]=='#!':continue\n  if c is None:\n   if e[:5]!='cvm1 ':break\n   c=g=bytearray(int(e[5:]));b=0\n  elif e[:1]=='>':\n   if f is None:\n    if b!=len(c):break\n    f=memory(u32(c,4),size)\n   g=f;b=int(e[2:],16)\n
++	  elif e[:1]=='=':\n   if b<len(c)and g is c or int(e[2:],16)!=a:break\n   return(c,f or memory(u32(c,4),size))\n  else:\n   a=d(g,b,e,a)\n   if a<0:break\n   b+=len(e)//2\n raise Bad('not a program of cc, or damaged')\n\ndef memory(d,size):\n for b in(size,)if size
++	 else(65536,49152,32768,24576,16384,12288,8192):\n  if b>=d+2048:\n   try:c=[bytearray(5000)for a in range(3)];return bytearray(b)\n   except MemoryError:c=None\n raise Bad('too little memory')\ndef prepare(g,h,d):\n size=len(h);i=size;e=[]\n for a in d:\n  a=a.en
++	code()+b'\\x00';i-=len(a)\n  if i<u32(g,4)+1500:raise Bad('Argument list too long')\n  h[i:i+len(a)]=a;e.append(i)\n i=(i&-8)-(4*len(e)+4+7&-8)\n for b in range(len(e)):store(h,i+4*b,e[b])\n store(h,i-4,i);store(h,i-8,len(e));j=bytearray(256+8*FRAMES);f=u32(g,4)
++	\n for b,c in((0,4),(4,i-8),(16,f),(20,u32(g,12)),(24,1),(32,FRAMES),(44,f)):store(j,b,c)\n return j\n\nclass Input:\n def __init__(a,b):a.sh=b;a.it=None if b.stdin is None else iter(b.lines('-'));a.b=b'';a.i=0\n def get(c,b):\n  if c.i>=len(c.b):\n   a=c.sh.ask(b
++	)if c.it is None else None\n   if c.it is not None:\n    for a in c.it:break\n   if a is None:return-1\n   c.b=(a+'\\n').encode();c.i=0\n  c.i+=1;return c.b[c.i-1]\n\ndef host(i,d,a,g):\n if d==31:\n  from time import sleep;h=a(0)\n  while h>0:sleep(min(h,100)/1000);
++	i.poll(True);h-=100\n elif d==32:return now_ms()&1073741823\n elif d==40:\n  b,f,j=i.helper('A84C5').clock_now(i);f=0 if j else b*86400+f\n  if a(0)>=256 and a(0)+4<=len(g):store(g,a(0),f)\n  return f\n else:\n  td=getattr(i.term,'td',None)\n  if not td:raise Bad(
++	'no screen to draw on here')\n  if d==33:return i.term.ti.get_key(0)or 0\n  if d==34:td.set_color(a(0)&255,a(1)&255,a(2)&255)\n  elif d==35:td.fill_rect(a(0),a(1),a(2),a(3))\n  elif d==36:td.fill_rect(a(0),a(1),1,1)\n  elif d==37:td.draw_line(a(0),a(1),a(2),a(3
++	))\n  elif d==38:\n   e=c=a(2)\n   while 256<=c<len(g)and g[c]and(c<e+60):c+=1\n   td.draw_text(a(0),a(1)+17,bytes(g[e:c]).decode())\n  elif d==39:td.set_color(0,0,0);td.fill_rect(0,0,320,210);td.set_color(255,255,255)\n return None\n\ndef run(l,h,g,k,f):\n n=prepa
++	re(g,k,f);j=Input(l);i=False;q=0;p='';o=4000\n try:\n  while True:\n   d=now_ms();q=h(n,g,k,o);d=ms_since(d)\n   if n[40]:p+=bytes(n[52:52+n[40]]).decode();n[40]=0;b=len(p)if len(p)>200 else p.rfind('\\n')+1;l.out(p[:b]);p=p[b:]\n   if q==0:return int32(n,12)&25
++	5\n   if q==2:l.poll(True);o=min(max(o*50//max(d,5),100),1000000)\n   elif q==3:\n    m=u32(n,4);c=n[36]\n    if 34<=c<=39 and(not i):l.flush_out();i=True\n    if c==30:\n     if j.it is not None:e=j.get('')\n     else:e=j.get(p);p=''\n    else:\n     if c==31 and 
++	p:l.out(p);l.flush_out();p=''\n     e=host(l,c,lambda a:int32(k,m+4*a),k)\n    if e is not None:store(n,12,e)\n    if c==33:l.poll()\n   elif q>3:l.err(WHY[q][0]);return WHY[q][1]\n finally:\n  l.out(p)\n  if i:\n   while q!=2 and l.term.ti.get_key(1)not in(45,105
++	):pass\n   l.term.reset()\n\ndef crun(e,b):\n size=0\n if b[:1]==['-m']and len(b)>1 and b[1].isdigit()and(4<=int(b[1])<=256):size=int(b[1])*1024;b=b[2:]\n if not b or b[0][:1]=='-':e.err('usage: crun [-m KILOBYTES] PROGRAM [ARG...]');return 2\n try:from ti_graphi
++	cs import cvm\n except ImportError:e.err('crun: this Arch84 is too old for it, or not the native one (sudo pacman -Syu)');return 1\n from A84CD import evict;evict()\n try:c,d=load(cvm,e.lines(b[0]),size);return run(e,cvm,c,d,b)\n except(VFSError,Bad)as a:e.err
++	('crun: '+b[0]+': '+str(a))\n except(ValueError,MemoryError)as a:e.err('crun: '+b[0]+': '+('out of memory'if isinstance(a,MemoryError)else'not a program of cc, or damaged'))\n return 126\n\nraise SystemExit(crun(sh,argv[1:]))\n
+END	2	ca8a-9f34
