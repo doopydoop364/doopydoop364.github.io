@@ -8,21 +8,21 @@ needs 20000
 D	/usr/bin
 D	/usr/share
 D	/usr/share/applications
-F	/usr/bin/settings	3486	75d6-5105
+F	/usr/bin/settings	3501	cfa-57e0
 +	#!/usr/bin/python\nfrom A84SX import capture;from A84TK import App;v=sh.vfs;RC=sh.resolve('~/.ashrc');IDLE='/etc/systemd/logind.conf';ui=App(sh,'Settings')\nif not ui.ok():sh.err('settings: needs the whole screen');exit(1)\nPROMPTS=(('[evo@arch84 ~]$',''),('~
 +	 $',"PS1='\\\\w \\\\$ '"),('evo:~$ in green',"PS1='\\\\e[32m\\\\u:\\\\w\\\\$\\\\e[0m '"),('12:30 ~ $',"PS1='\\\\t \\\\w \\\\$ '"))\n\nnative=hasattr(getattr(sh.term,'ti',None),'power')\ndef mine():return list(v.lines(RC))if v.isfile(RC)else[]\ndef put(d,b):\n c=[a for a in mine()i
 +	f not a.startswith(d)]\n if b:c.append(b)\n v.write(RC,''.join([a+'\\n'for a in c]))\ndef first(b,d):a=[c.strip()for c in v.lines(b)if c.strip()]if v.isfile(b)else[];return a[0]if a else d\n\ndef minutes():\n for a in v.lines(IDLE)if v.isfile(IDLE)else():\n  a=a.s
-+	trip()\n  if a[:14]=='IdleActionSec=':a=a[14:].strip();a=a[:-3]if a[-3:]=='min'else a;return int(a)if a.isdigit()else 5\n return 5\ndef on(a):return capture(sh,'systemctl is-enabled '+a+' 2> /dev/null')=='enabled'\ndef switch(a):ui.run('sudo systemctl '+('disa
-+	ble'if on(a)else'enable')+' --now '+a+' > /dev/null')\n\ndef name():\n a=ui.ask('Name: ',sh.k.hostname())\n if a and a.strip():ui.run('sudo hostname '+a.strip().split(' ')[0])\ndef clock():\n b,a=ui.choose(['from the computer','by hand'],0,'ENTER choose  CLEAR b
-+	ack')\n if b=='clear':return\n if a==0:ui.run('sudo ntpdate > /dev/null');return\n c=ui.ask('Like 2026-12-24 18:30\\n: ')\n if c and c.strip():ui.run("sudo date -s '"+c.strip().replace("'",'')+"' > /dev/null")\n\ndef zone():\n a=ui.ask("Like UTC-5 or UTC+5:30, or\\
-+	nlocal for the computer's: ",first('/etc/timezone','local'))\n if a and a.strip():ui.run("sudo timedatectl set-timezone '"+a.strip().replace("'",'')+"' > /dev/null")\ndef off():\n a=(2,5,10,30,0);e=minutes()\n c,b=ui.choose([str(d)+' minutes'if d else'never'fo
-+	r d in a],a.index(e)if e in a else 1,'without a key, on battery')\n if c=='enter'and ui.run('sudo mkdir -p /etc/systemd && echo IdleActionSec='+str(a[b])+'min | sudo tee '+IDLE+' > /dev/null')==0:\n  sh.term.power(a[b])\n\ndef colours():\n a=[d[2:]for d in capt
-+	ure(sh,'theme').split('\\n')];e=first('/etc/theme','arch')\n c,b=ui.choose(a,a.index(e)if e in a else 0,'ENTER choose  CLEAR back')\n if c=='enter':ui.run('sudo theme '+a[b])\ndef prompt():\n b,a=ui.choose([c[0]for c in PROMPTS],0,'ENTER choose  CLEAR back')\n i
-+	f b=='enter':\n  put('PS1=',PROMPTS[a][1]);sh.k.env.pop('PS1',None)\n  if a:sh.execute(PROMPTS[a][1])\n  ui.msg='done'\n\ndef password():\n b,a=ui.choose(['set or change it','remove it'],0,'ENTER choose  CLEAR back')\n if b=='enter':ui.run('sudo passwd -d '+sh.k.
-+	env.get('USER','evo')if a else'passwd')\ndef yes(a):return'yes'if a else'no'\ndef more():\n a=minutes()\n return[('Save by itself',yes(on('autosave')),lambda:switch('autosave')),('Battery warning',yes(on('battery')),lambda:switch('battery')),('Switch off after
-+	',str(a)+' min'if a else'never',off),('Install updates',yes(on('pacman-update')),lambda:switch('pacman-update')),('Password',yes(v.isfile('/etc/shadow')),password)]\n\ndef items():\n a='startx'in mine()\n return[('Name',sh.k.hostname(),name),('Clock','not set'
-+	if v.clk is None else'set',clock),('Time zone',first('/etc/timezone',"computer's"),zone),('Colours',first('/etc/theme','arch'),colours),('Prompt','>',prompt),('Desktop at start',yes(a),lambda:put('startx',''if a else'startx'))]+(more()if native else[])\n\ni=
-+	0\nwhile True:\n L=items();k,i=ui.choose([x[0]+' '*(18-len(x[0]))+x[1][:12]for x in L],i,'ENTER change  CLEAR quit')\n if k=='clear':break\n L[i][2]()\nui.close()\n
++	trip()\n  if a[:14]=='IdleActionSec=':a=a[14:].strip();a=a[:-3]if a[-3:]=='min'else a;return int(a)if a.isdigit()else 5\n return 5\ndef on(unit):return capture(sh,'systemctl is-enabled '+unit+' 2> /dev/null')=='enabled'\ndef switch(unit):ui.run('sudo systemctl
++	 '+('disable'if on(unit)else'enable')+' --now '+unit+' > /dev/null')\n\ndef name():\n a=ui.ask('Name: ',sh.k.hostname())\n if a and a.strip():ui.run('sudo hostname '+a.strip().split(' ')[0])\ndef clock():\n b,a=ui.choose(['from the computer','by hand'],0,'ENTER 
++	choose  CLEAR back')\n if b=='clear':return\n if a==0:ui.run('sudo ntpdate > /dev/null');return\n c=ui.ask('Like 2026-12-24 18:30\\n: ')\n if c and c.strip():ui.run("sudo date -s '"+c.strip().replace("'",'')+"' > /dev/null")\n\ndef zone():\n a=ui.ask("Like UTC-5 o
++	r UTC+5:30, or\\nlocal for the computer's: ",first('/etc/timezone','local'))\n if a and a.strip():ui.run("sudo timedatectl set-timezone '"+a.strip().replace("'",'')+"' > /dev/null")\ndef off():\n a=(2,5,10,30,0);e=minutes()\n c,b=ui.choose([str(d)+' minutes'if 
++	d else'never'for d in a],a.index(e)if e in a else 1,'without a key, on battery')\n if c=='enter'and ui.run('sudo mkdir -p /etc/systemd && echo IdleActionSec='+str(a[b])+'min | sudo tee '+IDLE+' > /dev/null')==0:\n  sh.term.power(a[b])\n\ndef colours():\n a=[d[2
++	:]for d in capture(sh,'theme').split('\\n')];e=first('/etc/theme','arch')\n c,b=ui.choose(a,a.index(e)if e in a else 0,'ENTER choose  CLEAR back')\n if c=='enter':ui.run('sudo theme '+a[b])\ndef prompt():\n b,a=ui.choose([c[0]for c in PROMPTS],0,'ENTER choose  
++	CLEAR back')\n if b=='enter':\n  put('PS1=',PROMPTS[a][1]);sh.k.env.pop('PS1',None)\n  if a:sh.execute(PROMPTS[a][1])\n  ui.msg='done'\n\ndef password():\n b,a=ui.choose(['set or change it','remove it'],0,'ENTER choose  CLEAR back')\n if b=='enter':ui.run('sudo pa
++	sswd -d '+sh.k.env.get('USER','evo')if a else'passwd')\ndef yes(a):return'yes'if a else'no'\ndef more():\n a=minutes()\n return[('Save by itself',yes(on('autosave')),lambda:switch('autosave')),('Battery warning',yes(on('battery')),lambda:switch('battery')),('S
++	witch off after',str(a)+' min'if a else'never',off),('Install updates',yes(on('pacman-update')),lambda:switch('pacman-update')),('Password',yes(v.isfile('/etc/shadow')),password)]\n\ndef items():\n a='startx'in mine()\n return[('Name',sh.k.hostname(),name),('C
++	lock','not set'if v.clk is None else'set',clock),('Time zone',first('/etc/timezone',"computer's"),zone),('Colours',first('/etc/theme','arch'),colours),('Prompt','>',prompt),('Desktop at start',yes(a),lambda:put('startx',''if a else'startx'))]+(more()if nat
++	ive else[])\n\ni=0\nwhile True:\n L=items();k,i=ui.choose([x[0]+' '*(18-len(x[0]))+x[1][:12]for x in L],i,'ENTER change  CLEAR quit')\n if k=='clear':break\n L[i][2]()\nui.close()\n
 F	/usr/share/applications/settings.desktop	64	def4-15a0
 +	Name=Setting\nExec=settings\nIcon=kd36u3wk359d3hu3g9e59d3su3opp59\n
-END	5	aac-fd1
+END	5	335f-16fa

@@ -1,0 +1,27 @@
+AR84 1
+name fzf
+version 1.0
+desc fzf: pick from any list by typing a few letters; fh: the same for the commands typed before
+depends arch84>=0.0.9
+groups base-extra
+needs 25000
+D	/usr/bin
+F	/usr/bin/fh	386	97cc-7b68
++	#!/usr/bin/python\nfrom A84SX import capture;seen=set();out=[]\nfor x in reversed(sh.k.history):\n if x not in seen and x.split(' ')[0]!='fh':seen.add(x);out.append(x)\nif not out:sh.err('fh: nothing typed yet');exit(1)\nv=sh.vfs;v.write('/tmp/.fh','\\n'.join(ou
++	t)+'\\n');q=' '.join(argv[1:]).replace("'","'\\\\''");x=capture(sh,"fzf -q '"+q+"' < /tmp/.fh")\n\nv.remove('/tmp/.fh')\nif x:sh.then=x\n
+F	/usr/bin/fzf	3427	f5cf-11a
++	#!/usr/bin/python\nfrom A84TK import App;v=sh.vfs;USAGE='fzf [-me10i] [-q TEXT] [-f TEXT]    list | fzf';o,r=options('me10iq:f:',USAGE)\nif r:sh.err('usage: '+USAGE);exit(2)\ndef below(a,e,d):\n for b in v.listdir(a):\n  if b[:1]!='.':\n   c=a.rstrip('/')+'/'+b\n
++	   if v.isdir(c)and(not v.islink(c)):below(c,e+b+'/',d)\n   else:d.append(e+b)\n sh.poll();return d\n\ndef one(g,f,low):\n h=low if g==g.lower()else f;j=None;i=h.find(g[0])\n while i>=0:\n  e=[i];c=i\n  for a in g[1:]:\n   c=h.find(a,c+1)\n   if c<0:return j\n   e.ap
++	pend(c)\n  c=e[-1]\n  for b in range(len(g)-2,-1,-1):c=h.rfind(g[b],0,c);e[b]=c\n  d=points(f,e)\n  if j is None or d>j[0]:j=(d,e)\n  i=h.find(g[0],e[0]+1)\n return j\n\ndef points(f,e):\n d=0;run=0;g=-2\n for c in e:\n  a=f[c-1]if c else' '\n  b=10 if a==' 'else 9 if
++	 a in'/,:;|'else 8 if not(a.isalpha()or a.isdigit())else 7 if f[c].isupper()and a.islower()else 0\n  if c==g+1:b=max(b,run,4)\n  elif g>=0:d-=3+c-g-2\n  run=b if c!=g+1 else max(run,b);d+=16+(b*2 if g<0 else b);g=c\n return d\n\ndef match(j,d):\n low=d.lower();c=
++	0;h=[]\n for e in j:\n  i=e[:1]=='!';f=e[1:]if i else e;g=low if f==f.lower()else d;a=-1\n  if f[:1]=="'"or(i and f[:1]!='^'and(f[-1:]!='$'))or('e'in o and f[:1]!='^'and(f[-1:]!='$')):f=f[1:]if f[:1]=="'"else f;a=g.find(f)\n  elif f[:1]=='^':f=f[1:];a=0 if g.s
++	tartswith(f)else-1\n  elif f[-1:]=='$'and len(f)>1:f=f[:-1];a=len(d)-len(f)if g.endswith(f)else-1\n  else:\n   b=one(f,d,low)\n   if b is None:return None\n   c+=b[0];h+=b[1];continue\n  if(a>=0)==i:return None\n  if not i and f:h+=list(range(a,a+len(f)));c+=poin
++	ts(d,h[-len(f):])\n return(c,h)\n\ndef find(c,rows):\n g=[d for d in c.split()if d not in('!',"'",'^')]\n if not g:return rows\n f=[]\n for a in range(len(rows)):\n  b=match(g,rows[a])\n  if b:f.append((-b[0],len(rows[a]),a))\n  if a%64==63:sh.poll()\n if[d for d in 
++	g if d[0]!='!']:f.sort()\n return[rows[e[2]]for e in f]\nrows=[x for x in(lines('-')if sh.stdin is not None else below(sh.cwd,'',[]))]\n\nif'f'in o:\n rows=find(o['f'],rows)\n for x in rows:print(x)\n exit(0 if rows else 1)\ndef row(e,h,j,k,f):\n d=match(k,e)if k e
++	lse None;g=d[1]if d else[];i=[('> 'if h else'+ 'if j else'  ','y'if h else'p')];a='y'if h else'w';c=0;e=e[:f-2]\n while c<len(e):\n  b=c\n  while b<len(e)and(b in g)==(c in g):b+=1\n  i.append((e[c:b],'g'if c in g else a));c=b\n return i\n\ndef pick():\n e=o.get('
++	q','');h=find(e,rows)\n if'1'in o and len(h)==1:return h\n if'0'in o and(not h):return[]\n m=App(sh,'');f=sh.term\n if not hasattr(f,'translate'):sh.err('fzf: needs the screen of the calculator (or -f TEXT)');exit(2)\n i=f.lines;c=0;g=[];m.reset();f.mod='lock'\n
++	 try:\n  while True:\n   k=max(0,min(c-m.h//2,len(h)-m.h));l=e.split();m.title='> '+e[-(m.w-4):]+'_'\n   m.paint([row(h[d],d==c,h[d]in g,l,m.w)for d in range(k,min(len(h),k+m.h))],str(len(h))+'/'+str(len(rows))+('  + marks'if'm'in o else''))\n   a=m.key();j=e\n
++	   if a=='enter':return g or h[c:c+1]\n   if a=='clear':return None\n   if a=='up':c=c-1 if c else max(0,len(h)-1)\n   elif a=='down':c=c+1 if c<len(h)-1 else 0\n   elif a=='pgdn':c=max(0,min(len(h)-1,c+m.h))\n   elif a=='pgup':c=max(0,c-m.h)\n   elif a=='bs':e=
++	e[:-1]\n   elif a in('tab','+','right')and'm'in o:\n    if h:\n     if h[c]in g:g.remove(h[c])\n     else:g.append(h[c])\n     c=min(c+1,len(h)-1)\n   elif len(a)==1:e+=a\n   if e!=j:h=find(e,h if e.startswith(j)and(not[b for b in'!$'if b in e])else rows);c=0\n fi
++	nally:m.close();f.lines=i\n\nx=pick()\nif x is None:exit(130)\nfor s in x:print(s)\nexit(0 if x else 1)\n
+END	3	88c2-2699
