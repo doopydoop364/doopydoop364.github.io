@@ -1,0 +1,34 @@
+AR84 1
+name units
+version 1.0
+desc units: calculate with units, 60 km/h in m/s; const: constants of physics and chemistry
+depends arch84>=0.0.8
+needs 14000
+D	/usr/bin
+D	/usr/share
+D	/usr/share/units
+F	/usr/bin/const	322	e0e2-6843
++	#!/usr/bin/python\nw=' '.join(argv[1:]);rows=[l.split('|')for l in lines('/usr/share/units/const')]\nhas=[r for r in rows if len(r)==3 and(w==r[0]or w==r[0][1:])]or[r for r in rows if len(r)==3 and w.lower()in r[2].lower()]\nfor r in has:print(r[2]+'\\n  '+r[0
++	]+' = '+r[1])\nif not has:sh.err('const: nothing with '+w);exit(1)\n
+F	/usr/bin/units	3769	a421-22d7
++	#!/usr/bin/python\nB='m kg s A K mol cd'.split(' ')\nU='m 1 1|g .001 01|s 1 001|A 1 0001|K 1 00001|mol 1 000001|cd 1 0000001|rad 1 0|Hz 1 00-|N 1 11=|Pa 1 -1=|J 1 21=|W 1 21~|C 1 0011|V 1 21~-|ohm 1 21~=|F 1 =-42|T 1 01=-|Wb 1 21=-|H 1 21==|L .001 3|t 1000 0
++	1|bar 1e5 -1=|eV 1.602176634e-19 21=|cal 4.184 21=|Wh 3600 21=|u 1.6605390666e-27 01'\n\nV='min 60 001|h 3600 001|d 86400 001|yr 31557600 001|deg .017453292519943295 0|turn 6.283185307179586 0|pi 3.141592653589793 0|ha 10000 2|au 149597870700 1|ly 9.46073047
++	25808e15 1|in .0254 1|ft .3048 1|yd .9144 1|mi 1609.344 1|nmi 1852 1|lb .45359237 01|oz .028349523125 01|mph .44704 10-|kn .5144444444444445 10-|atm 101325 -1=|psi 6894.757293168361 -1=|mmHg 133.322387415 -1=|gal .003785411784 3|hp 745.6998715822702 21~|lb
++	f 4.4482216152605 11=|percent .01 0'\n\nPRE={'k':1000.0,'M':1000000.0,'G':1000000000.0,'T':1000000000000.0,'h':100,'da':10,'d':0.1,'c':0.01,'m':0.001,'u':1e-06,'n':1e-09,'p':1e-12}\ndef die(a):sh.err('units: '+a);exit(1)\ndef look(name,e):\n c=('|'+e).find('|'+
++	name+' ')\n if c<0:return None\n b=e[c:].split('|')[0].split(' ');d=[{'-':-1,'=':-2,'~':-3}.get(a)or int(a)for a in b[2]];return(float(b[1]),d+[0]*(7-len(d)))\n\ndef unit(c):\n if c[0]=='_':\n  for b in lines('/usr/share/units/const'):\n   a=b.split('|')\n   if a[
++	0]==c:return expr(Text(a[1]))\n e=look(c,U)or look(c,V)\n for d in PRE:\n  if not e and c[:len(d)]==d and(len(c)>len(d)):e=look(c[len(d):],U);e=e and(e[0]*PRE[d],e[1])\n return e or die('unknown unit: '+c)\ndef times(a,b,d):\n if d<0 and(not b[0]):die('division 
++	by zero')\n try:return(a[0]*b[0]**d,[a[1][c]+b[1][c]*d for c in range(7)])\n except(OverflowError,ValueError):die('number too large')\n\nclass Text:\n def __init__(b,a):b.s=a.replace('**','^').replace('*',' * ').strip();b.i=0\n def peek(a):\n  while a.s[a.i:a.i+1
++	]==' ':a.i+=1\n  return a.s[a.i:a.i+1]\n def number(e,f):\n  d=e.s;a=b=e.i\n  if f and d[b:b+1]in('-','+'):b+=1\n  c=b\n  while d[b:b+1].isdigit()or d[b:b+1]=='.':b+=1\n  if b==c:return None\n  if d[b:b+1]in('e','E'):\n   c=b+2 if d[b+1:b+2]in('-','+')else b+1\n   i
++	f d[c:c+1].isdigit():\n    while d[c:c+1].isdigit():c+=1\n    b=c\n  e.i=b\n  try:return float(d[a:b])\n  except ValueError:die('not a number: '+d[a:b])\n\ndef power(e):\n a=e.peek()\n if a=='(':\n  e.i+=1;d=expr(e)\n  if e.peek()!=')':die(') is missing')\n  e.i+=1\n e
++	lif a.isdigit()or a=='.':d=(e.number(False),[0]*7)\n else:\n  b=e.i\n  while e.s[e.i:e.i+1].isalpha()or e.s[e.i:e.i+1]=='_'or(e.s[b:b+1]=='_'and e.s[e.i:e.i+1].isdigit()):e.i+=1\n  if e.i==b:die('unexpected '+(a or'end'))\n  d=unit(e.s[b:e.i])\n  if e.s[e.i:e.i+
++	1].isdigit():return times((1.0,[0]*7),d,int(e.number(False)))\n if e.peek()=='^':\n  e.i+=1;e.peek();c=e.number(True)\n  if c is None:die('a number is missing after ^')\n  d=times((1.0,[0]*7),d,int(c)if c==int(c)else c)\n return d\n\ndef expr(d):\n c=(1.0,[0]*7);b
++	=1\n if d.peek()=='-':d.i+=1;c=(-1.0,c[1])\n while True:\n  c=times(c,power(d),b);a=d.peek();b=-1 if a=='/'else 1\n  if a in('/','*')and a:d.i+=1\n  elif a==''or a==')':return c\ndef whole(b):c=Text(b);a=expr(c);return a if c.peek()==''else die('unexpected )')\nd
++	ef base(d):\n e=['','']\n for a in(1,0,2,3,4,5,6):\n  b=d[a]\n  if abs(b)>1e-09:c=B[a]+(''if abs(b)==1 else'^%g'%abs(b));e[b<0]+=' '+c if e[b<0]else c\n if e[1]:e[1]='/('+e[1]+')'if' 'in e[1]else'/'+e[1]\n return' '+(e[0]or'1')+e[1]if e[0]or e[1]else''\n\na=argv[1
++	:]\nif len(a)>1 and a[-2]in('in','to'):a.pop(-2)\nif not a or len(a)>2:sh.err("usage: units '60 km/h' m/s   (quotes around what has spaces)");exit(2)\nx,p=whole(a[0])\nif len(a)==1:print('%.8g'%x+base(p));exit(0)\ny,q=whole(a[1])\nif[1 for i in range(7)if abs(p[
++	i]-q[i])>1e-09]:\n die('they do not fit:\\n  '+a[0]+' is in'+(base(p)or' numbers')+'\\n  '+a[1]+' is in'+(base(q)or' numbers'))\n\nif not y:die('division by zero')\nprint('%.8g '%(x/y)+a[1])\n
+F	/usr/share/units/const	936	5cea-1db9
++	_c|299792458 m/s|speed of light\n_g|9.80665 m/s^2|gravity on Earth\n_G|6.6743e-11 m^3/(kg s^2)|gravitation\n_h|6.62607015e-34 J s|Planck\n_hbar|1.054571817e-34 J s|Planck / 2 pi\n_e|1.602176634e-19 C|charge of the electron\n_me|9.1093837015e-31 kg|mass of the el
++	ectron\n_mp|1.67262192369e-27 kg|mass of the proton\n_mn|1.67492749804e-27 kg|mass of the neutron\n_u|1.6605390666e-27 kg|atomic mass unit\n_NA|6.02214076e23 1/mol|Avogadro\n_k|1.380649e-23 J/K|Boltzmann\n_R|8.314462618 J/(mol K)|gas constant\n_F|96485.33212 C/mo
++	l|Faraday\n_eps0|8.8541878128e-12 F/m|electric field constant\n_mu0|1.25663706212e-6 N/A^2|magnetic field constant\n_sigma|5.670374419e-8 W/(m^2 K^4)|Stefan-Boltzmann\n_b|2.897771955e-3 m K|Wien\n_Ry|10973731.56816 1/m|Rydberg\n_a0|5.29177210903e-11 m|Bohr radiu
++	s\n_V0|0.02241396954 m^3/mol|volume of a gas at 0 C, 1 atm\n_Mearth|5.972e24 kg|mass of the Earth\n_Rearth|6.371e6 m|radius of the Earth\n_Msun|1.989e30 kg|mass of the Sun\n
+END	6	5efc-6976
