@@ -9,7 +9,7 @@ chem	1.2	chem-1.2.ar84	8154	fb7f-ad91	arch84>=0.0.8	table: the periodic table; e
 clock	1.1	clock-1.1.ar84	4512	d28c-5d7a	arch84>=0.0.9	clock: time and date in large digits or with hands, stopwatch, timer
 cmatrix	1.3	cmatrix-1.3.ar84	1238	b0a9-8b4d	arch84>=0.0.7	Falling green letters, a key stops them
 convert	1.0	convert-1.0.ar84	2805	e973-266e	arch84>=0.0.8	convert: units of length, mass, temperature, speed, energy and more
-coreutils-extra	1.4	coreutils-extra-1.4.ar84	6911	7083-9a61	arch84>=0.0.8	comm expand factor fold join mktemp nproc paste realpath shuf split tac truncate tsort
+coreutils-extra	1.6	coreutils-extra-1.6.ar84	7416	a69d-2ddd	arch84>=0.0.8	comm expand factor fold join mktemp nproc paste realpath shuf split tac truncate tsort
 cowfortune	1.1	cowfortune-1.1.ar84	197	a0d3-4051	cowsay fortune	A cow with a saying (depends on cowsay and fortune)
 cowsay	1.1	cowsay-1.1.ar84	870	6b0d-266	arch84>=0.0.8	A talking cow: cowsay WORDS, or fortune | cowsay
 crun	1.0	crun-1.0.ar84	4702	dea6-a2e9	arch84>=0.0.9	Runs what the C compiler made: ./a.out or crun [-m KILOBYTES] PROGRAM
@@ -18,6 +18,7 @@ files	1.4	files-1.4.ar84	4176	5a43-332f	arch84>=0.0.8 edit less	files: look thro
 fortune	1.2	fortune-1.2.ar84	1288	6c4b-ba9a	arch84>=0.0.8	Prints a saying: any one, or fortune N for the Nth
 hashsums	1.1	hashsums-1.1.ar84	4057	5e8b-bf12	arch84>=0.0.8	base64 cksum md5sum sha256sum
 hello	1.0	hello-1.0.ar84	267	88a5-5791		Prints a greeting: the first package installed over the internet
+mines	1.0	mines-1.0.ar84	4820	3fd6-c09c	arch84>=0.0.7	mines: Minesweeper in three sizes; ENTER opens, + puts a flag, the best times are kept
 notes	1.4	notes-1.4.ar84	3021	7f7d-bf09	arch84>=0.0.8 edit less	notes and todo: short texts, and a list to tick off
 plot	1.0	plot-1.0.ar84	6158	2b24-56a7	arch84>=0.0.9	plot: graphs of functions and of data from a file or a pipe, with trace and zoom
 pwgen	1.0	pwgen-1.0.ar84	989	d7d8-3d44	arch84>=0.0.9	pwgen: passwords from the chip's random number generator
