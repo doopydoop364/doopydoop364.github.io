@@ -1,42 +1,42 @@
 ARCH84-REPO 2
-ascii	1.0	ascii-1.0.ar84	439	452b-8293				ascii	The printable ASCII table: ascii
-bricks	1.0	bricks-1.0.ar84	1288	d70c-6688	arch84>=0.0.9	games	20000	bricks	Bricks for chip8: 4 and 6 (or the arrows) move the paddle, CLEAR ends
-calc	1.3	calc-1.3.ar84	7101	1b0a-bc2d	arch84>=0.0.8	apps	25000	calc	calc: exact fractions, variables, 2pi, 5!, sin 30
-calendar	1.0	calendar-1.0.ar84	2768	5650-558d	arch84>=0.0.9	apps	18000	calendar	calendar: a month on the screen, with your own dates
-cards	1.0	cards-1.0.ar84	2515	e81-1316	arch84>=0.0.8 edit	apps	20000	cards	cards: flashcards; the ones you got wrong come back
-cc	1.0	cc-1.0.ar84	50124	43c4-d8b4	arch84>=0.0.9 crun	devel	140000	cc	A C compiler: cc hello.c makes a.out
-chem	1.2	chem-1.2.ar84	8154	fb7f-ad91	arch84>=0.0.8	apps	15000	element molar table	table: the periodic table; element: one of them; molar: molar mass, grams and moles
-clock	1.1	clock-1.1.ar84	4512	d28c-5d7a	arch84>=0.0.9	apps	18000	clock	clock: time and date in large digits or with hands, stopwatch, timer
-cmatrix	1.3	cmatrix-1.3.ar84	1238	b0a9-8b4d	arch84>=0.0.7	screensavers	20000	cmatrix	Falling green letters, a key stops them
-convert	1.0	convert-1.0.ar84	2805	e973-266e	arch84>=0.0.8	apps	16000	convert	convert: units of length, mass, temperature, speed, energy and more
-coreutils-extra	1.6	coreutils-extra-1.6.ar84	7416	a69d-2ddd	arch84>=0.0.8	base-extra	20000	comm expand factor fold join mktemp nproc paste realpath shuf split tac truncate tsort	comm expand factor fold join mktemp nproc paste realpath shuf split tac truncate tsort
-cowfortune	1.1	cowfortune-1.1.ar84	197	a0d3-4051	cowsay fortune			cowfortune	A cow with a saying (depends on cowsay and fortune)
-cowsay	1.1	cowsay-1.1.ar84	870	6b0d-266	arch84>=0.0.8		20000	cowsay	A talking cow: cowsay WORDS, or fortune | cowsay
-crun	1.0	crun-1.0.ar84	4702	dea6-a2e9	arch84>=0.0.9	devel	30000	crun	Runs what the C compiler made: ./a.out or crun [-m KILOBYTES] PROGRAM
-diffutils	1.3	diffutils-1.3.ar84	3420	fa03-1794	arch84>=0.0.8	base-extra	25000	cmp diff	diff and cmp: what is different between two files
-files	1.4	files-1.4.ar84	4176	5a43-332f	arch84>=0.0.8 edit less	apps	25000	files	files: look through folders, open, find, copy, move, delete, run
-fortune	1.2	fortune-1.2.ar84	1288	6c4b-ba9a	arch84>=0.0.8		20000	fortune	Prints a saying: any one, or fortune N for the Nth
-fzf	1.0	fzf-1.0.ar84	4242	efa-29cb	arch84>=0.0.9	base-extra	25000	fh fzf	fzf: pick from any list by typing a few letters; fh: the same for the commands typed before
-git	2.0	git-2.0.ar84	42338	955e-9475	arch84>=0.0.9 diffutils git-http	base-devel	60000	git	git: versions of a folder, as the real one: commit log diff branch merge rebase stash tag blame ...
-git-http	1.0	git-http-1.0.ar84	21514	5acc-7fcd	arch84>=0.0.9	base-devel	100000		git-http: clone, fetch, pull, push and login for git
-hashsums	1.1	hashsums-1.1.ar84	4057	5e8b-bf12	arch84>=0.0.8	base-extra	22000	base64 cksum md5sum sha256sum	base64 cksum md5sum sha256sum
-hello	1.0	hello-1.0.ar84	267	88a5-5791				hello	Prints a greeting: the first package installed over the internet
-htop	1.0	htop-1.0.ar84	3255	97af-f073	arch84>=0.0.9	base-extra	18000	htop ps top	htop: memory, battery and running jobs, live; ps lists the jobs and services
-mines	1.0	mines-1.0.ar84	4820	3fd6-c09c	arch84>=0.0.7	games	20000	mines	mines: Minesweeper in three sizes; ENTER opens, + puts a flag, the best times are kept
-notes	1.4	notes-1.4.ar84	3021	7f7d-bf09	arch84>=0.0.8 edit less	apps	22000	notes todo	notes and todo: short texts, and a list to tick off
-plot	1.1	plot-1.1.ar84	7732	97ec-3e2b	arch84>=0.0.9		30000	plot	plot: graphs of functions and of data from a file or a pipe, with trace and zoom
-pwgen	1.1	pwgen-1.1.ar84	1963	2e78-71ca	arch84>=0.0.9		18000	pwgen	pwgen: passwords from the chip's random number generator
-qr	1.1	qr-1.1.ar84	4795	9dfc-9ba7	arch84>=0.0.9		20000	qr	qr: shows a text or a link as a QR code, for the camera of a phone
-quest	1.2	quest-1.2.ar84	9520	5439-a972	arch84>=0.0.8 edit findutils gawk grep man-db sed	education	12000	quest	learn Linux: 24 levels, each solved with real commands
-school	1.1	school-1.1.ar84	8483	d9e8-8a7d	arch84>=0.0.8 edit		16000	grade homework school timetable	school: homework with due dates, a timetable, and the grade you need on the next test
-settings	1.1	settings-1.1.ar84	4032	c010-1a7e	arch84>=0.0.9	apps	20000	settings	settings: name, clock, colours, saving, switching off, updates and password in a menu
-snake	1.4	snake-1.4.ar84	2471	1393-fc62	arch84>=0.0.7	games	30000	snake	Snake: arrows steer, CLEAR quits, the best score is kept
-solve	1.2	solve-1.2.ar84	6814	33a3-3b41	arch84>=0.0.8	apps	25000	solve	solve equations up to x^2 and systems, with the steps
-stats	1.2	stats-1.2.ar84	3243	5908-80c	arch84>=0.0.8	apps	15000	stats	mean, median, quartiles, deviation; the line through points
-timer	1.1	timer-1.1.ar84	5616	7202-b659	arch84>=0.0.9		9000	pomodoro stopwatch timer	timer: counts down in big digits and flashes at the end; also stopwatch and pomodoro
-tldr	1.0	tldr-1.0.ar84	4706	832a-6055	arch84>=0.0.9		9000	tldr	tldr: a few examples for a command, ready to use. For more, man
-tree	1.2	tree-1.2.ar84	945	23a8-22b1	arch84>=0.0.8	base-extra	18000	tree	tree: folders and files as a tree
-units	1.1	units-1.1.ar84	7414	2280-c71c	arch84>=0.0.8		14000	const units	units: calculate with units, 60 km/h in m/s; const: constants of physics and chemistry
-util-linux-extra	1.2	util-linux-extra-1.2.ar84	3085	4a3a-c18d	arch84>=0.0.8	base-extra	20000	cal column hexdump look uuidgen	cal column hexdump look uuidgen
-write	1.0	write-1.0.ar84	3897	11ae-ca9a	arch84>=0.0.8	apps	24000	write	write: a text writer with word wrap and a list of your texts
+ascii	1.0	ascii-1.0.ar84	439	452b-8293				ascii	The printable ASCII table: ascii	11f5b1599626160c5dd65dbdd898a7e73e578dc06d3705261d9a65992b529534
+bricks	1.0	bricks-1.0.ar84	1288	d70c-6688	arch84>=0.0.9	games	20000	bricks	Bricks for chip8: 4 and 6 (or the arrows) move the paddle, CLEAR ends	29101350e2ceffbebcb0a73dd53efbf3e03185b5bd9d00ce9c22aacf1ee34add
+calc	1.3	calc-1.3.ar84	7101	1b0a-bc2d	arch84>=0.0.8	apps	25000	calc	calc: exact fractions, variables, 2pi, 5!, sin 30	19091907993db10ad1410bf6fe6a4dcbe332c0c7e0ecb80ec32cffab20719b42
+calendar	1.0	calendar-1.0.ar84	2768	5650-558d	arch84>=0.0.9	apps	18000	calendar	calendar: a month on the screen, with your own dates	010297429e65b484fa0250206c493dc80ecaa9164ac91308904cbc11fd616956
+cards	1.0	cards-1.0.ar84	2515	e81-1316	arch84>=0.0.8 edit	apps	20000	cards	cards: flashcards; the ones you got wrong come back	b226019c3a6b4f19bc6c27557636e5ebe4b1ce5a274f85c15a15c9f575982789
+cc	1.0	cc-1.0.ar84	50124	43c4-d8b4	arch84>=0.0.9 crun	devel	140000	cc	A C compiler: cc hello.c makes a.out	13e5c1a3f559d1da536b201397c47916e7cde38d5dda3acfcc49152d9072092f
+chem	1.2	chem-1.2.ar84	8154	fb7f-ad91	arch84>=0.0.8	apps	15000	element molar table	table: the periodic table; element: one of them; molar: molar mass, grams and moles	96486ac7658221e09aa9357b5dfca9e55bc988edf5d8f5f8da623bb1cc60d89c
+clock	1.1	clock-1.1.ar84	4512	d28c-5d7a	arch84>=0.0.9	apps	18000	clock	clock: time and date in large digits or with hands, stopwatch, timer	c8e8b93c42f1caa4ceed4253409fc1b448481623fd0a20196194760a339db461
+cmatrix	1.3	cmatrix-1.3.ar84	1238	b0a9-8b4d	arch84>=0.0.7	screensavers	20000	cmatrix	Falling green letters, a key stops them	4f41b5b77937ebd9d626b5ed483f7cb0ebb0d9cf494c552c1f7e8585b1a2b726
+convert	1.0	convert-1.0.ar84	2805	e973-266e	arch84>=0.0.8	apps	16000	convert	convert: units of length, mass, temperature, speed, energy and more	bdda6f6f6674d925aa2a9e7a9f741221f979e1320a4e550c9af0888c1af915e2
+coreutils-extra	1.6	coreutils-extra-1.6.ar84	7416	a69d-2ddd	arch84>=0.0.8	base-extra	20000	comm expand factor fold join mktemp nproc paste realpath shuf split tac truncate tsort	comm expand factor fold join mktemp nproc paste realpath shuf split tac truncate tsort	044be8e9d8418c598654688396a43fcd18caa23a9c046839c5ab3a3b5c6cc2ed
+cowfortune	1.1	cowfortune-1.1.ar84	197	a0d3-4051	cowsay fortune			cowfortune	A cow with a saying (depends on cowsay and fortune)	85759896cf9a040bf6adee0cff5d36857c38234e6de71ef31ff58a8d1604764c
+cowsay	1.1	cowsay-1.1.ar84	870	6b0d-266	arch84>=0.0.8		20000	cowsay	A talking cow: cowsay WORDS, or fortune | cowsay	8a3b389dc8208dbc20769d5767ed8ae109766e430b6604c1b5cfbab0f890d491
+crun	1.0	crun-1.0.ar84	4702	dea6-a2e9	arch84>=0.0.9	devel	30000	crun	Runs what the C compiler made: ./a.out or crun [-m KILOBYTES] PROGRAM	509b2e5592862e9e0d14a49475987353890baea049c60edf600f04c0c5edafd9
+diffutils	1.3	diffutils-1.3.ar84	3420	fa03-1794	arch84>=0.0.8	base-extra	25000	cmp diff	diff and cmp: what is different between two files	4b102fbc779e0b4f93568a9e0e2fb048c038e002637d49972782f16963453182
+files	1.4	files-1.4.ar84	4176	5a43-332f	arch84>=0.0.8 edit less	apps	25000	files	files: look through folders, open, find, copy, move, delete, run	ed5cb63051905ae75a96068dd7811da7b28f63023e04a76f536928c1a48f9758
+fortune	1.2	fortune-1.2.ar84	1288	6c4b-ba9a	arch84>=0.0.8		20000	fortune	Prints a saying: any one, or fortune N for the Nth	63efcdf1e7ca4c03d26a2022d2b6fe020307ecf5c7b29ae7fc0f3180ec4de734
+fzf	1.0	fzf-1.0.ar84	4242	efa-29cb	arch84>=0.0.9	base-extra	25000	fh fzf	fzf: pick from any list by typing a few letters; fh: the same for the commands typed before	2d0de6c6c240bc7c5f61f75b753a560183c43350e4672d14b2812f801fa56320
+git	2.0	git-2.0.ar84	42338	955e-9475	arch84>=0.0.9 diffutils git-http	base-devel	60000	git	git: versions of a folder, as the real one: commit log diff branch merge rebase stash tag blame ...	94fa1bf0c1207af8a46364e52209e2facb31b319532cb7a0ae2b1bab76333cc6
+git-http	1.0	git-http-1.0.ar84	21426	5648-5c86	arch84>=0.0.9 qr>=1.2	base-devel	100000		git-http: clone, fetch, pull, push and login for git	d8d99d58e59ae20504fc885a6744f17c01a831ec93404a8cd0a379660935dbb7
+hashsums	1.1	hashsums-1.1.ar84	4057	5e8b-bf12	arch84>=0.0.8	base-extra	22000	base64 cksum md5sum sha256sum	base64 cksum md5sum sha256sum	b4b3cdb76ec5dd198d555f452f285531cdabef409f4fbeebda4767f4d2caee4c
+hello	1.0	hello-1.0.ar84	267	88a5-5791				hello	Prints a greeting: the first package installed over the internet	ba337afc12b66d6a1a85d219dfd306a9d352880983bebecc6e8f68345d84cd72
+htop	1.0	htop-1.0.ar84	3255	97af-f073	arch84>=0.0.9	base-extra	18000	htop ps top	htop: memory, battery and running jobs, live; ps lists the jobs and services	68dfb8cca391013b53452224a2a552070838315d959cc327975754f089f03f12
+mines	1.0	mines-1.0.ar84	4820	3fd6-c09c	arch84>=0.0.7	games	20000	mines	mines: Minesweeper in three sizes; ENTER opens, + puts a flag, the best times are kept	c26bb3b8a5687b2f3b6683d4ca4ce41e7d3ad6b1789aaed87ba7c32293abfdba
+notes	1.4	notes-1.4.ar84	3021	7f7d-bf09	arch84>=0.0.8 edit less	apps	22000	notes todo	notes and todo: short texts, and a list to tick off	76e2fd3e1712ad9ca68f14ac1d57644403c5d8de2ec2aa028225ab79d9f00250
+plot	1.1	plot-1.1.ar84	7732	97ec-3e2b	arch84>=0.0.9		30000	plot	plot: graphs of functions and of data from a file or a pipe, with trace and zoom	847e762b8bcb9f908044505574206878da4db5b4d81d2c0fe83279f7e39620d6
+pwgen	1.1	pwgen-1.1.ar84	1963	2e78-71ca	arch84>=0.0.9		18000	pwgen	pwgen: passwords from the chip's random number generator	c5424d7f23e8fa7937b3a09d23b8abe21894450f9dbbb4dfd63764edc3486e6f
+qr	1.2	qr-1.2.ar84	4919	8f88-c23d	arch84>=0.0.9		20000	qr	qr: shows a text or a link as a QR code, for the camera of a phone	d976dd69f72b23566e4ed4d45d5665d2a8a131c9f3253c96a2cb568f405d0599
+quest	1.2	quest-1.2.ar84	9520	5439-a972	arch84>=0.0.8 edit findutils gawk grep man-db sed	education	12000	quest	learn Linux: 24 levels, each solved with real commands	c0e136c39a36e2b3850bccdd69a0a07a036ff24febf51350fd3e90066059b96c
+school	1.1	school-1.1.ar84	8483	d9e8-8a7d	arch84>=0.0.8 edit		16000	grade homework school timetable	school: homework with due dates, a timetable, and the grade you need on the next test	7c89280ccb190b68109fa35d0eda587e2906123e1452b5d5cb982a346c0af37a
+settings	1.1	settings-1.1.ar84	4032	c010-1a7e	arch84>=0.0.9	apps	20000	settings	settings: name, clock, colours, saving, switching off, updates and password in a menu	6ebb9f20bca58082bc3bcaf7a44a22a0e512922c098fa71d0e758cd0fe09e2d4
+snake	1.4	snake-1.4.ar84	2471	1393-fc62	arch84>=0.0.7	games	30000	snake	Snake: arrows steer, CLEAR quits, the best score is kept	b4579cba4fe4134dcfebde62bc6a305f502dbe99de4ad8748242b7943efd4b55
+solve	1.2	solve-1.2.ar84	6814	33a3-3b41	arch84>=0.0.8	apps	25000	solve	solve equations up to x^2 and systems, with the steps	5c8529403d310841aece8db325fdd5355ec7323c07b64d4d08c195888bc524b1
+stats	1.2	stats-1.2.ar84	3243	5908-80c	arch84>=0.0.8	apps	15000	stats	mean, median, quartiles, deviation; the line through points	642769810aeef39ce8245248c37a7200f84b47298a01eaf0ef2ddacbfdbaa050
+timer	1.1	timer-1.1.ar84	5616	7202-b659	arch84>=0.0.9		9000	pomodoro stopwatch timer	timer: counts down in big digits and flashes at the end; also stopwatch and pomodoro	1dc6b65c5e467648be4b13504f3d6c3b5f72aff8412a39613f0ecb1f66e8fddb
+tldr	1.0	tldr-1.0.ar84	4706	832a-6055	arch84>=0.0.9		9000	tldr	tldr: a few examples for a command, ready to use. For more, man	e3300af9ee815f305881e5e1d1230cca0f79514f82ba53ecab8827d3f7332084
+tree	1.2	tree-1.2.ar84	945	23a8-22b1	arch84>=0.0.8	base-extra	18000	tree	tree: folders and files as a tree	f8e3687bbe3a98dab6019a47e395928f7fe744a14f00c59347f5b06cbfbf2800
+units	1.1	units-1.1.ar84	7414	2280-c71c	arch84>=0.0.8		14000	const units	units: calculate with units, 60 km/h in m/s; const: constants of physics and chemistry	308eb4577aea57f6e91cf43449ec30fc3ae4e47f6138f4a5a00ec5455c16ff56
+util-linux-extra	1.2	util-linux-extra-1.2.ar84	3085	4a3a-c18d	arch84>=0.0.8	base-extra	20000	cal column hexdump look uuidgen	cal column hexdump look uuidgen	e5860c2b8e49833a5669efeaab52cf863f1e6a64255aa9740b3f28880616d618
+write	1.0	write-1.0.ar84	3897	11ae-ca9a	arch84>=0.0.8	apps	24000	write	write: a text writer with word wrap and a list of your texts	e0a39a9fbe8a40dbe21658e44f9f872488e00f1e428a5e04e7ae5b4ba40c8f18
 arch84	0.0.9	1798656392.d973673	637499	native					Arch84 itself

@@ -2,28 +2,28 @@ AR84 1
 name git-http
 version 1.0
 desc git-http: clone, fetch, pull, push and login for git
-depends arch84>=0.0.9
+depends arch84>=0.0.9 qr>=1.2
 groups base-devel
 needs 100000
 D	/usr/lib
 D	/usr/lib/git
-F	/usr/lib/git/key	4044	3529-12c8
-+	#!/usr/bin/python\nKEY=sh.resolve('~/.config/git-key');CLIENT=''\ndef h2(a):return''.join(['%02x'%b for b in a])\ndef b2(b):return bytes([int(b[a:a+2],16)for a in range(0,len(b),2)])\ndef mix(e,h,c):\n import time;g=bytearray()\n for d in range(0,len(c),32):f=ti
-+	me.kdf(e,h+b'S'+bytes([d//32]),1);g+=bytes([a^b for a,b in zip(c[d:d+32],f)])\n return bytes(g)\n\ndef seal(c,e,a):\n import time;d=time.kdf(c,e+b'T'+bytes([len(a)>>8,len(a)&255]),1)\n for b in range(0,len(a),12):d=time.kdf(c,d[:14]+b'C'+a[b:b+12],1)\n return d[
-+	:16]\ndef lock(key,f):\n import time;from A84FS import ms_since,now_ms;e=time.urandom(12);d=now_ms();time.kdf(b'x',b'salt',1000)\n c=min(max(500000//max(ms_since(d),1),2000),200000);b=time.kdf(f.encode(),e,c);a=mix(b,e,key.encode())\n if not v.isdir(sh.resolve
-+	('~/.config')):v.mkdir(sh.resolve('~/.config'))\n v.write(KEY,' '.join(('a84','1',str(c),h2(e),h2(a),h2(seal(b,e,a))))+'\\n');cap('chmod 600 '+quote(KEY))\n\ndef opened(e):\n import time;b=v.read(KEY).split()\n if len(b)!=6 or b[:2]!=['a84','1']:die('fatal: ~/.c
-+	onfig/git-key is damaged: git login')\n d,a=(b2(b[3]),b2(b[4]));c=time.kdf(e.encode(),d,int(b[2]));return mix(c,d,a).decode()if seal(c,d,a)==b2(b[5])else None\ndef unlock():\n b=getattr(sh.k,'git_key',None)\n if b or not v.isfile(KEY):return b\n from A84LO impo
-+	rt ask as hidden\n for a in range(3):\n  c=hidden(sh,'Passphrase for the git key: ')\n  if not c:break\n  b=opened(c)\n  if b:sh.k.git_key=b;return b\n  sh.err('Wrong passphrase.')\n die('fatal: the key stays locked')\n\ndef new_word():\n from A84LO import ask as hi
-+	dden;print('A passphrase keeps the key safe on\\nthe calculator. push asks for it.')\n while True:\n  a=hidden(sh,'New passphrase: ')\n  if not a:die('git: not logged in',1)\n  if len(a.encode())>64:sh.err('At most 64 characters')\n  elif hidden(sh,'Once more: '
-+	)==a:return a\n  else:sh.err('They are not the same.')\n\ndef field(c,b):\n a=c.find('"'+b+'"')\n if a<0:return''\n c=c[a+len(b)+2:].lstrip(' :')\n if c[:1]=='"':return c[1:c.find('"',1)].replace('\\\\/','/')\n a=0\n while a<len(c)and(c[a].isdigit()or c[a].isalpha())
-+	:a+=1\n return c[:a]\ndef c_login():\n if'--token'in A:\n  from A84LO import ask as hidden;key=(hidden(sh,'Token: ')or'').strip()\n  if not key:die('git: not logged in',1)\n else:key=scan()\n lock(key,new_word());sh.k.git_key=key;print('Logged in. The key is on t
-+	his\\ncalculator, locked: ~/.config/git-key')\n\ndef scan():\n import time;f=config('arch84.client')or CLIENT\n if not f:die('git login: Arch84 is not registered with GitHub yet.\\nWith a token from github.com/settings/tokens: git login --token',1)\n a=['Accept: 
-+	application/json','Content-Type: application/x-www-form-urlencoded']\n g,j,i,c=http('POST','https://github.com/login/device/code',a,('client_id='+f+'&scope=repo').encode());d=bytes(i[c:]).decode()\n l,h,page=(field(d,'user_code'),field(d,'device_code'),field
-+	(d,'verification_uri')or'https://github.com/login/device')\n if g!=200 or not l or(not h):die('git login: GitHub said: '+(field(d,'error_description')or str(g)),1)\n k=int(field(d,'interval')or 5);print('Scan the code, type there:\\n\\n    '+l+'\\n\\nPage: '+pag
-+	e.replace('https://',''));sh.flush_out()\n if v.isfile('/usr/bin/qr'):\n  if sh.ask('ENTER shows the QR code. ')is None:die('git: not logged in',1)\n  sh.execute('qr '+quote(page));sh.flush_out();print('Code: '+l)\n e=('client_id='+f+'&device_code='+h+'&grant_
-+	type=urn:ietf:params:oauth:grant-type:device_code').encode();sh.k.spin('Waiting for '+l)\n try:\n  while True:\n   for c in range(k*10):time.sleep(0.1);sh.k.tick();sh.poll(True)\n   g,j,i,c=http('POST','https://github.com/login/oauth/access_token',a,e);d=bytes
-+	(i[c:]).decode();b=field(d,'error')\n   if b=='slow_down':k+=5\n   elif field(d,'access_token'):return field(d,'access_token')\n   elif b!='authorization_pending':die('git login: '+(field(d,'error_description')or b or str(g)),1)\n finally:sh.k.stop_spin()\n\ndef
-+	 c_logout():\n sh.k.git_key=None\n if v.isfile(KEY):v.write(KEY,'');v.remove(KEY)\n print('The key is gone from the calculator.\\nEnd it for good: github.com, Settings,\\nApplications, Authorized OAuth Apps')\n
+F	/usr/lib/git/key	3951	6787-f019
++	#!/usr/bin/python\nKEY=sh.resolve('~/.config/git-key');CLIENT='Ov23li4Ejr01JMxcZ85H'\ndef h2(a):return''.join(['%02x'%b for b in a])\ndef b2(b):return bytes([int(b[a:a+2],16)for a in range(0,len(b),2)])\ndef mix(e,h,c):\n import time;g=bytearray()\n for d in ran
++	ge(0,len(c),32):f=time.kdf(e,h+b'S'+bytes([d//32]),1);g+=bytes([a^b for a,b in zip(c[d:d+32],f)])\n return bytes(g)\n\ndef seal(c,e,a):\n import time;d=time.kdf(c,e+b'T'+bytes([len(a)>>8,len(a)&255]),1)\n for b in range(0,len(a),12):d=time.kdf(c,d[:14]+b'C'+a[b
++	:b+12],1)\n return d[:16]\ndef lock(key,f):\n import time;from A84FS import ms_since,now_ms;e=time.urandom(12);d=now_ms();time.kdf(b'x',b'salt',1000)\n c=min(max(500000//max(ms_since(d),1),2000),200000);b=time.kdf(f.encode(),e,c);a=mix(b,e,key.encode())\n if no
++	t v.isdir(sh.resolve('~/.config')):v.mkdir(sh.resolve('~/.config'))\n v.write(KEY,' '.join(('a84','1',str(c),h2(e),h2(a),h2(seal(b,e,a))))+'\\n');cap('chmod 600 '+quote(KEY))\n\ndef opened(e):\n import time;b=v.read(KEY).split()\n if len(b)!=6 or b[:2]!=['a84','
++	1']:die('fatal: ~/.config/git-key is damaged: git login')\n d,a=(b2(b[3]),b2(b[4]));c=time.kdf(e.encode(),d,int(b[2]));return mix(c,d,a).decode()if seal(c,d,a)==b2(b[5])else None\ndef unlock():\n b=getattr(sh.k,'git_key',None)\n if b or not v.isfile(KEY):retur
++	n b\n from A84LO import ask as hidden\n for a in range(3):\n  c=hidden(sh,'Passphrase for the git key: ')\n  if not c:break\n  b=opened(c)\n  if b:sh.k.git_key=b;return b\n  sh.err('Wrong passphrase.')\n die('fatal: the key stays locked')\n\ndef new_word():\n from A8
++	4LO import ask as hidden;print('A passphrase keeps the key safe on\\nthe calculator. push asks for it.')\n while True:\n  a=hidden(sh,'New passphrase: ')\n  if not a:die('git: not logged in',1)\n  if len(a.encode())>64:sh.err('At most 64 characters')\n  elif hid
++	den(sh,'Once more: ')==a:return a\n  else:sh.err('They are not the same.')\n\ndef field(c,b):\n a=c.find('"'+b+'"')\n if a<0:return''\n c=c[a+len(b)+2:].lstrip(' :')\n if c[:1]=='"':return c[1:c.find('"',1)].replace('\\\\/','/')\n a=0\n while a<len(c)and(c[a].isdigit
++	()or c[a].isalpha()):a+=1\n return c[:a]\ndef c_login():\n if'--token'in A:\n  from A84LO import ask as hidden;key=(hidden(sh,'Token: ')or'').strip()\n  if not key:die('git: not logged in',1)\n else:key=scan()\n lock(key,new_word());sh.k.git_key=key;print('Logged
++	 in. The key is on this\\ncalculator, locked: ~/.config/git-key')\n\ndef scan():\n import time;f=config('arch84.client')or CLIENT;a=['Accept: application/json','Content-Type: application/x-www-form-urlencoded']\n g,j,i,c=http('POST','https://github.com/login/de
++	vice/code',a,('client_id='+f+'&scope=repo').encode());d=bytes(i[c:]).decode()\n l,h,page=(field(d,'user_code'),field(d,'device_code'),field(d,'verification_uri')or'https://github.com/login/device')\n if g!=200 or not l or(not h):die('git login: GitHub said: 
++	'+(field(d,'error_description')or str(g)),1)\n k=int(field(d,'interval')or 5);print('Scan the code, type there:\\n\\n    '+l+'\\n\\nPage: '+page.replace('https://',''));sh.flush_out()\n if v.isfile('/usr/bin/qr'):\n  if sh.ask('ENTER shows the QR code. ')is None:
++	die('git: not logged in',1)\n  sh.execute('qr -c '+quote('Code: '+l)+' '+quote(page));sh.flush_out();print('Code: '+l)\n e=('client_id='+f+'&device_code='+h+'&grant_type=urn:ietf:params:oauth:grant-type:device_code').encode();sh.k.spin('Waiting for '+l)\n try
++	:\n  while True:\n   for c in range(k*10):time.sleep(0.1);sh.k.tick();sh.poll(True)\n   g,j,i,c=http('POST','https://github.com/login/oauth/access_token',a,e);d=bytes(i[c:]).decode();b=field(d,'error')\n   if b=='slow_down':k+=5\n   elif field(d,'access_token')
++	:return field(d,'access_token')\n   elif b!='authorization_pending':die('git login: '+(field(d,'error_description')or b or str(g)),1)\n finally:sh.k.stop_spin()\n\ndef c_logout():\n sh.k.git_key=None\n if v.isfile(KEY):v.write(KEY,'');v.remove(KEY)\n print('The k
++	ey is gone from the calculator.\\nEnd it for good: github.com, Settings,\\nApplications, Authorized OAuth Apps')\n
 F	/usr/lib/git/net	16466	4a8b-a494
 +	#!/usr/bin/python\nimport gc;from A84FS import TI;KINDS=('','commit','tree','blob','tag');PIECE=440\ndef http(j,m,h,body=b''):\n import A84NT\n if not hasattr(TI,'inflate'):die('git: this needs a newer Arch84: sudo pacman -Syu, then reboot')\n k=(j+' '+m+'\\n'+'
 +	'.join([b+'\\n'for b in h])+'\\n').encode()+body;g=bytearray()\n try:\n  for c in range(0,len(k),PIECE):\n   l,e=A84NT.call(sh,A84NT.OP_HTTP,(b'D%08d'%c if c else b'N')+k[c:c+PIECE])\n   if l==6:die('fatal: the program on the computer (arch84-bridge) is too old 
@@ -90,4 +90,4 @@ F	/usr/lib/git/net	16466	4a8b-a494
 +	f:die('error: No such remote'+(": '"if d[0]in('remove','rm')else" '")+d[1]+"'",2)\n  if d[0]=='get-url':print(config('remote.'+d[1]+'.url'))\n  elif d[0]=='set-url'and len(d)>2:config('remote.'+d[1]+'.url',(b,d[2]))\n  elif d[0]in('remove','rm'):\n   h=[];g=Tr
 +	ue\n   for e in rd('/config').split('\\n'):\n    if e.strip()[:1]=='[':g=e.strip()!='[remote "'+d[1]+'"]'\n    if g:h.append(e)\n   v.write(b,'\\n'.join(h))\n   if v.isdir(G+'/refs/remotes/'+d[1]):cap('rm -r '+quote(G+'/refs/remotes/'+d[1]))\n else:die('usage: git
 +	 remote [-v] | add NAME URL | remove NAME | set-url NAME URL | get-url NAME',129)\n
-END	4	7dac-7bbc
+END	4	a355-5960
