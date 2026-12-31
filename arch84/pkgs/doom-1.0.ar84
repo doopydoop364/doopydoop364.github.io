@@ -1,0 +1,24 @@
+AR84 1
+name doom
+version 1.0
+desc doom: the engine of the game from 1993 (GPL); the levels come from your computer (manual); needs EVOKER 2
+depends arch84>=0.0.9
+groups games
+D	/usr/bin
+D	/usr/lib
+D	/usr/lib/evoker
+D	/usr/share
+D	/usr/share/applications
+D	/usr/share/licenses
+F	/usr/bin/doom	276	965b-5b82
++	#!/bin/sh\n# doom: the program is in the Archive, A84EP brought it (its source: native/doom)\nif test -f /var/lib/evoker; then\n  evoker doom\nelse\n  echo "doom: the program itself is not here yet. It needs EVOKER 2 and a new Arch84: sudo pacman -Syu, then sud
++	o evoker --sync"\nfi\n
+F	/usr/lib/evoker/doom	97	2c07-1a9d
++	doom-1.0.evapp 237056 f69d-38a0 d5e528a5a91733f3df29304f4fb9e99a7bec6faa9f1360a8be1dd0fc07133513\n
+F	/usr/share/applications/doom.desktop	282	65ee-5a2e
++	Name=Doom\nExec=doom\nIcon=krcbg6rcng2w6528ww528oi744raf28rsf28rgh82rgv82oo326rcl62rml62og324oe524oc724yg724ym724oq724w8b24wub24o4h24r6h24ych42yoh42rwh24oyh24yej42ymj42wgr24wmr24om522d8922ye922yo922du922dab22dsb22wad22wsd22o6f22owf22rcj22rqj22r4l22o6l22owl22
++	ryl22r6n22rwn22wcr22wqr22\n
+F	/usr/share/licenses/doom	357	7210-7769
++	Doom's engine: (C) 1993-1996 id Software, 2005-2014 Simon Howard and others.\nFree software, GNU GPL 2 or later, without any warranty.\nLicence: https://doopydoop364.github.io/arch84/pkgs/doom-LICENSE.txt\nSource: https://github.com/Adamkadaban/rEVOluTIon (co
++	mmit 7484db93), apps/doom,\nchanged by https://github.com/doopydoop364/Arch84, native/doom/doom.patch\n
+END	10	a43a-e051
