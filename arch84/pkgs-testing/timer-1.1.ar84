@@ -1,15 +1,17 @@
 AR84 1
 name timer
-version 1.0
+version 1.1
 desc timer: counts down in big digits and flashes at the end; also stopwatch and pomodoro
 depends arch84>=0.0.9
 needs 9000
 D	/usr/bin
+D	/usr/share
+D	/usr/share/applications
 F	/usr/bin/pomodoro	124	b107-27e1
 +	#!/bin/sh\n# pomodoro [WORK [BREAK]]: 25 minutes of work, 5 of break; each fourth break is three times as long\ntimer -p "$@"\n
 F	/usr/bin/stopwatch	97	e576-1f3b
 +	#!/bin/sh\n# stopwatch: ENTER stops and goes on, + a lap, CLEAR ends and prints the laps\ntimer -s\n
-F	/usr/bin/timer	3865	4539-6c44
+F	/usr/bin/timer	4757	c64a-78d2
 +	#!/usr/bin/python\nimport time;from A84FS import now_ms,ms_since;SEG=(119,36,93,109,46,107,123,37,127,111)\nGREEN,ORANGE,BLUE=((110,220,110),(240,170,60),(90,170,255))\ndef seconds(d):\n if':'in d:\n  c=0\n  for e in d.split(':'):\n   if not e.isdigit()or(c and i
 +	nt(e)>59):raise ValueError\n   c=c*60+int(e)\n  return c\n if d.isdigit():return int(d)*60\n c=0;b=''\n for a in d:\n  if a.isdigit():b+=a\n  else:\n   if a not in'hms':raise ValueError\n   c+=int(b)*(3600 if a=='h'else 60 if a=='m'else 1);b=''\n if b:raise ValueErr
 +	or\n return c\n\ndef words(c,tenths=False):\n b=c//1000;a='%d:%02d'%(b//60,b%60)if b<3600 else'%d:%02d:%02d'%(b//3600,b//60%60,b%60)\n return a+('.'+str(c//100%10)if tenths else'')\nclass Face:\n def __init__(a):a.was='';a.c=None\n def clear(b,a):td.set_color(*a);
@@ -22,8 +24,13 @@ F	/usr/bin/timer	3865	4539-6c44
 +	\n    line(f)\n    if text:line(text,180)\n   k=c\n  b=ti.get_key(0)\n  if b==45:LAPS[:]=g+[d];return False\n  if b==105:\n   if e:j=d\n   l=now_ms();e=not e;f=('ENTER stop  'if e else'ENTER go on  ')+('+ lap  'if h is None else'')+'CLEAR end';line(f)\n  if b==85 a
 +	nd h is None and e:g.append(d);text='Lap '+str(len(g))+': '+words(d-(g[-2]if len(g)>1 else 0),True);line(text,180)\n  time.sleep(0.03)\n\ndef parse(a):\n if a==['-s']:return\n if a[:1]==['-p']:\n  b=[int(c)for c in a[1:]]+[25,5][len(a)-1:]\n  if len(b)!=2 or min(
 +	b)<1 or max(b)>600:raise ValueError\n  return b\n b=seconds(a[0])if len(a)==1 else 0\n if not 0<b<360000:raise ValueError\n return b\ndef run(b):\n if b is None:count(None,GREEN,'');return 0\n if isinstance(b,list):\n  a=0\n  while True:\n   a+=1\n   if not count(b[0
-+	]*60000,ORANGE,'Work '+str(a))or flash('Break!'):return 0\n   if not count(b[1]*(180000 if a%4==0 else 60000),BLUE,'Break')or flash('Back to work!'):return 0\n if not count(b*1000,GREEN,''):return 1\n flash('Time is up: '+argv[1]);return 0\n\ntd=getattr(sh.term
-+	,'td',None);ti=getattr(sh.term,'ti',None);LAPS=[];st=2\nif td is None or not hasattr(td,'fill_rect'):sh.err('timer: needs the screen of the calculator')\nelse:\n face=Face()\n try:n=parse(argv[1:])\n except ValueError:sh.err('timer: 10 (minutes), 1:30, 90s or 1
-+	h20m; pomodoro WORK BREAK in minutes');exit(2)\n try:st=run(n)\n finally:sh.term.reset()\n for i in range(len(LAPS)):\n  if argv[1:]==['-s']:\n   print(('Lap '+str(i+1)+'  '+words(LAPS[i]-(LAPS[i-1]if i else 0),True)+'  at 'if i<len(LAPS)-1 else'Total ')+words(
-+	LAPS[i],True))\n\nexit(st)\n
-END	4	2165-60e7
++	]*60000,ORANGE,'Work '+str(a))or flash('Break!'):return 0\n   if not count(b[1]*(180000 if a%4==0 else 60000),BLUE,'Break')or flash('Back to work!'):return 0\n if not count(b*1000,GREEN,''):return 1\n flash('Time is up: '+argv[1]);return 0\n\ndef app():\n if not
++	 hasattr(sh.term,'translate'):return False\n from A84TK import App;g=App(sh,'Timer')\n if not g.ok():return False\n f=[10,25,5];b=0\n while True:\n  d,b=g.choose(['Timer      '+str(f[0])+' min','Stopwatch','Pomodoro   '+str(f[1])+' min work','           '+str(f
++	[2])+' min break'],b,'ENTER start  < > minutes','clear left right')\n  e=(0,None,1,2)[b]\n  if d=='clear':break\n  if d!='enter':\n   if e is not None:a=1 if f[e]<10 or(f[e]==10 and d=='left')else 5;f[e]=max(1,min(600,f[e]+(a if d=='right'else-a)))\n   continue
++	\n  LAPS[:]=[];argv[1:]=[str(f[0])+' min'];run(f[0]*60 if b==0 else None if b==1 else f[1:]);g.reset()\n  if b==1 and LAPS:\n   g.choose(['Lap '+str(c+1)+'  '+words(LAPS[c]-(LAPS[c-1]if c else 0),True)if c<len(LAPS)-1 else'Total  '+words(LAPS[c],True)for c in
++	 range(len(LAPS))],0,'CLEAR back','clear left')\n g.close();return True\n\ntd=getattr(sh.term,'td',None);ti=getattr(sh.term,'ti',None);LAPS=[];st=2\nif td is None or not hasattr(td,'fill_rect'):sh.err('timer: needs the screen of the calculator')\nelse:\n face=Fa
++	ce()\n if not argv[1:]and app():exit(0)\n try:n=parse(argv[1:])\n except ValueError:sh.err('timer: 10 (minutes), 1:30, 90s or 1h20m; pomodoro WORK BREAK in minutes');exit(2)\n try:st=run(n)\n finally:sh.term.reset()\n for i in range(len(LAPS)):\n  if argv[1:]==['
++	-s']:\n   print(('Lap '+str(i+1)+'  '+words(LAPS[i]-(LAPS[i-1]if i else 0),True)+'  at 'if i<len(LAPS)-1 else'Total ')+words(LAPS[i],True))\n\nexit(st)\n
+F	/usr/share/applications/timer.desktop	64	d173-15b7
++	Name=Timer\nExec=timer\nIcon=ok93i3k9ui3wb6e6wec84wgg44wek83ybne7\n
+END	7	2257-b335

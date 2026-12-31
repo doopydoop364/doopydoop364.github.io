@@ -1,0 +1,29 @@
+AR84 1
+name htop
+version 1.0
+desc htop: memory, battery and running jobs, live; ps lists the jobs and services
+depends arch84>=0.0.9
+groups base-extra
+needs 18000
+D	/usr/bin
+D	/usr/share
+D	/usr/share/applications
+F	/usr/bin/htop	2394	81aa-d3b7
++	#!/usr/bin/python\nimport gc;import time;from A84CD import JOBS;from A84FS import TI,now_ms,ms_since;from A84SX import capture;from A84TK import App;ui=App(sh,'htop')\nif not ui.ok():sh.err('htop: needs the screen of the calculator; ps and free do not');exit
++	(1)\nt=sh.term\ndef meter(name,c,f,text):\n e=ui.w-len(name)-2;text=text[-e:];b=max(0,min(e,e*c//max(1,f)));d=('|'*b+' '*e)[:e-len(text)]+text\n a='r'if c*10>=f*9 else'y'if c*4>=f*3 else'g';return[(name+'[','b'),(d[:b],a),(d[b:],'w'),(']','b')]\n\ndef kb(a):retu
++	rn str(a//1024)+'K'\ndef span(b):a=b//1000;return'%d:%02d:%02d'%(a//3600,a//60%60,a%60)\ndef head(f):\n g=[]\n if hasattr(gc,'mem_free'):gc.collect();b=gc.mem_free();a=b+gc.mem_alloc();g.append(meter('Mem',a-b,a,kb(a-b)+'/'+kb(a)))\n if hasattr(TI,'archive_free
++	'):b=TI.archive_free();a=3072*1024;g.append(meter('Arc',a-b,a,kb(b)+' free'))\n if f:\n  e=f.split(' ')[-1].rstrip('%')\n  if'%'in f and e.isdigit():\n   g.append([('Bat[','b'),(('|'*((ui.w-5)*int(e)//100)+' '*ui.w)[:ui.w-5],'g'if int(e)>20 else'r'),(']','b')]
++	)\n h=ms_since(sh.k.t0);d=len([c for c in JOBS if c.status is None and c.unit is None])\n g.append('Tasks: '+str(d+1)+'  Up '+(span(h)if h is not None else'?')+('  charging'if f and'Charging'in f else''))\n g.append([('  PID S COMMAND'+' '*(ui.w-15),'n')]);re
++	turn g\n\ndef tasks():\n b=[(None,'   84 S -ash')]\n for a in JOBS:\n  if a.unit is None:b.append((a.n,'  '+str(100+a.n)+(' R 'if a.status is None else' Z ')+a.text))\n  elif a.status is None:b.append((None,'    - S '+str(a.unit)))\n return b\ndef key():a=t.keys.p
++	op(0)if t.keys else t.ti.get_key(0);return t.translate(a)if a else None\n\ndef go():\n c=0;g='';j=f=None\n while True:\n  if f is None or ms_since(f)>20000:\n   f=now_ms()\n   if hasattr(TI,'part'):g=capture(sh,'acpi 2> /dev/null').split('\\n')[0]\n  b=head(g);a=ta
++	sks();c=min(c,len(a)-1);h=ui.h-len(b);i=max(0,min(c-h//2,len(a)-h))\n  ui.paint(b+[[(a[d][1][:ui.w],'y'if d==c else'w'if a[d][0]else'd')]for d in range(i,min(len(a),i+h))],'DEL ends a job  CLEAR leaves')\n  j=now_ms()\n  while True:\n   d=key()\n   if d:break\n 
++	  if j is None or ms_since(j)>1000:break\n   time.sleep(0.05)\n  if d in('clear','q'):return\n  if d=='down':c=min(c+1,len(a)-1)\n  elif d=='up':c=max(0,c-1)\n  elif d=='bs':\n   e=a[c][0]\n   if e is None:ui.msg='not a job (services: systemctl)'\n   else:ui.msg=c
++	apture(sh,'kill %'+str(e)+' 2>&1').split('\\n')[0]\n\nui.reset()\ntry:go()\nfinally:ui.close()\n
+F	/usr/bin/ps	301	ace7-5917
++	#!/usr/bin/python\nfrom A84CD import JOBS;print('  PID STAT COMMAND');print('   84 '+('R    'if not[j for j in JOBS if j.status is None]else'S    ')+'-ash')\nfor j in JOBS:\n if j.status is None:print(('  '+str(100+j.n)if j.unit is None else'    -')+' R    '+
++	(j.text if j.unit is None else str(j.unit)))\n
+F	/usr/bin/top	20	3b80-54e
++	#!/bin/sh\nhtop "$@"\n
+F	/usr/share/applications/htop.desktop	65	f836-168a
++	Name=Monitor\nExec=htop\nIcon=kw12xrk34tng5j47gbf4byhb4fgnh49wcta3\n
+END	7	acc7-ec87

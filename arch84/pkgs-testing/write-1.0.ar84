@@ -8,21 +8,21 @@ needs 24000
 D	/usr/bin
 D	/usr/share
 D	/usr/share/applications
-F	/usr/bin/write	3378	5b5c-ffea
+F	/usr/bin/write	3398	84e2-8d7
 +	#!/usr/bin/python\nfrom A84TK import App;v=sh.vfs;D=sh.resolve('~/texts');MOST=9000;ui=App(sh,'Write')\nif not ui.ok():sh.err('write: needs the whole screen');exit(1)\ndef breaks(c,d):\n e=[0];a=0\n while len(c)-a>d:b=c.rfind(' ',a,a+d+1);a=b+1 if b>=a else a+d
 +	;e.append(a)\n return e\ndef rowof(c,b):\n a=0\n while a+1<len(c)and c[a+1]<=b:a+=1\n return a\n\ndef show(a,d,j,o,k):\n i=ui.w-1;n=breaks(a[d],i);f=rowof(n,j)\n if(d,f)<o:o=(d,f)\n while True:\n  l=[];e,c=o;m=False\n  while e<len(a)and len(l)<ui.h:\n   g=breaks(a[e],i
 +	)\n   while c<len(g)and len(l)<ui.h:\n    h=a[e][g[c]:g[c+1]if c+1<len(g)else len(a[e])]\n    if e==d and c==f:b=j-g[c];l.append([(h[:b],'w'),(h[b:b+1]or' ','c'),(h[b+1:],'w')]);m=True\n    else:l.append(h)\n    c+=1\n   e+=1;c=0\n  if m:break\n  e,c=o;o=(e,c+1)if
 +	 c+1<len(breaks(a[e],i))else(e+1,0)\n ui.paint(l,k);return o\n\ndef go(a,e,i,b):\n f=a[e];h=ui.w-1\n if b=='left':return(e,i-1)if i else(e-1,len(a[e-1]))if e else(e,i)\n if b=='right':return(e,i+1)if i<len(f)else(e+1,0)if e+1<len(a)else(e,i)\n j=breaks(f,h);g=row
 +	of(j,i);c=i-j[g]\n if b=='home':c=0\n elif b=='end':c=h\n for d in range({'up':1,'down':1,'pgup':ui.h-1,'pgdn':ui.h-1}.get(b,0)):\n  if b=='up'or b=='pgup':\n   if g:g-=1\n   elif e:e-=1;j=breaks(a[e],h);g=len(j)-1\n  elif g+1<len(j):g+=1\n  elif e+1<len(a):e+=1;j
 +	=breaks(a[e],h);g=0\n return(e,min(j[g]+c,j[g+1]-1 if g+1<len(j)else len(a[e])))\n\ndef save(c,a):\n v.write(c+'~','')\n for b in range(len(a)):\n  if b<len(a)-1 or a[b]:v.append(c+'~',a[b]+'\\n')\n if v.isfile(c):v.remove(c)\n v.rename(c+'~',c)\ndef write(g):\n a=li
-+	st(v.lines(g))if v.isfile(g)else[];a=a or[''];size=sum([len(d)+1 for d in a])\n if size>MOST:ui.msg='too long: open it with edit';return\n ui.title=g.split('/')[-1];f=False;c=len(a)-1;e=len(a[c]);h=(0,0);i=sum([len(d.split())for d in a])\n while True:\n  h=sho
-+	w(a,c,e,h,str(i)+' words  CLEAR '+('saves'if f else'leaves'));b=ui.key();d=a[c]\n  if b=='clear':break\n  if size>=MOST and(len(b)==1 or b in('tab','enter')):ui.msg='the text is full'\n  elif len(b)==1 or b=='tab':\n   b='  'if b=='tab'else b;i-=len(d.split())
-+	;a[c]=d[:e]+b+d[e:];i+=len(a[c].split());e+=len(b);size+=len(b);f=True\n  elif b=='enter':a[c]=d[:e];a.insert(c+1,d[e:]);c+=1;e=0;size+=1;f=True\n  elif b=='bs'and(e or c)or(b=='del'and(e<len(d)or c+1<len(a))):\n   if b=='del'and e<len(d):a[c]=d[:e]+d[e+1:]\n 
-+	  elif b=='bs'and e:a[c]=d[:e-1]+d[e:];e-=1\n   else:\n    if b=='bs':c-=1;e=len(a[c])\n    a[c]+=a.pop(c+1)\n   size-=1;f=True\n  else:c,e=go(a,c,e,b)\n  if b in('enter','bs','del'):i=sum([len(d.split())for d in a])\n if f:save(g,a);ui.msg='saved: '+ui.title\n ui
-+	.title='Write'\n\nif len(argv)>1:\n p=sh.resolve(argv[1])\n if v.isdir(p):sh.err('write: '+argv[1]+': Is a directory');exit(1)\n write(p);ui.close();exit(0)\nif not v.isdir(D):v.mkdir(D)\ni=0\nwhile True:\n names=[n for n in v.listdir(D)if v.isfile(D+'/'+n)];k,i=ui
-+	.choose([('+ new text','g')]+names,i,'ENTER write  > more  CLEAR quit','clear right')\n if k=='clear':break\n if i==0:\n  n=ui.ask('Name: ')\n  if n and n.strip():write(D+'/'+n.strip().replace('/','-'))\n  continue\n n=names[i-1]\n if k=='enter':write(D+'/'+n);co
-+	ntinue\n k,c=ui.choose(['Rename','Delete'],0,n)\n if k!='enter':continue\n if c==1:\n  if ui.yes('Delete '+n+'?'):v.remove(D+'/'+n)\n  continue\n w=(ui.ask('New name: ',n)or n).strip().replace('/','-')\n if w and w!=n:\n  if v.exists(D+'/'+w):ui.msg='that name exi
-+	sts'\n  else:v.rename(D+'/'+n,D+'/'+w)\n\nui.close()\n
++	st(v.lines(g))if v.isfile(g)else[];a=a or[''];size=sum([len(d)+1 for d in a])\n if size>MOST:ui.msg='too long: open it with edit';return\n ui.title=g.split('/')[-1];f=False;c=len(a)-1;e=len(a[c]);h=(0,0);words=sum([len(d.split())for d in a])\n while True:\n  h
++	=show(a,c,e,h,str(words)+' words  CLEAR '+('saves'if f else'leaves'));b=ui.key();d=a[c]\n  if b=='clear':break\n  if size>=MOST and(len(b)==1 or b in('tab','enter')):ui.msg='the text is full'\n  elif len(b)==1 or b=='tab':\n   b='  'if b=='tab'else b;words-=le
++	n(d.split());a[c]=d[:e]+b+d[e:];words+=len(a[c].split());e+=len(b);size+=len(b);f=True\n  elif b=='enter':a[c]=d[:e];a.insert(c+1,d[e:]);c+=1;e=0;size+=1;f=True\n  elif b=='bs'and(e or c)or(b=='del'and(e<len(d)or c+1<len(a))):\n   if b=='del'and e<len(d):a[c]
++	=d[:e]+d[e+1:]\n   elif b=='bs'and e:a[c]=d[:e-1]+d[e:];e-=1\n   else:\n    if b=='bs':c-=1;e=len(a[c])\n    a[c]+=a.pop(c+1)\n   size-=1;f=True\n  else:c,e=go(a,c,e,b)\n  if b in('enter','bs','del'):words=sum([len(d.split())for d in a])\n if f:save(g,a);ui.msg='s
++	aved: '+ui.title\n ui.title='Write'\n\nif len(argv)>1:\n p=sh.resolve(argv[1])\n if v.isdir(p):sh.err('write: '+argv[1]+': Is a directory');exit(1)\n write(p);ui.close();exit(0)\nif not v.isdir(D):v.mkdir(D)\ni=0\nwhile True:\n names=[n for n in v.listdir(D)if v.isf
++	ile(D+'/'+n)];k,i=ui.choose([('+ new text','g')]+names,i,'ENTER write  > more  CLEAR quit','clear right')\n if k=='clear':break\n if i==0:\n  n=ui.ask('Name: ')\n  if n and n.strip():write(D+'/'+n.strip().replace('/','-'))\n  continue\n n=names[i-1]\n if k=='ente
++	r':write(D+'/'+n);continue\n k,c=ui.choose(['Rename','Delete'],0,n)\n if k!='enter':continue\n if c==1:\n  if ui.yes('Delete '+n+'?'):v.remove(D+'/'+n)\n  continue\n w=(ui.ask('New name: ',n)or n).strip().replace('/','-')\n if w and w!=n:\n  if v.exists(D+'/'+w):u
++	i.msg='that name exists'\n  else:v.rename(D+'/'+n,D+'/'+w)\n\nui.close()\n
 F	/usr/share/applications/write.desktop	59	70d6-1434
 +	Name=Write\nExec=write\nIcon=bw62owda8g2dadg2daig2dan92omm39\n
-END	5	7fb8-bf4c
+END	5	7f44-c741

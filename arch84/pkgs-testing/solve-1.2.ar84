@@ -1,6 +1,6 @@
 AR84 1
 name solve
-version 1.1
+version 1.2
 desc solve equations up to x^2 and systems, with the steps
 depends arch84>=0.0.8
 groups apps
@@ -8,7 +8,7 @@ needs 25000
 D	/usr/bin
 D	/usr/share
 D	/usr/share/applications
-F	/usr/bin/solve	5231	6296-a41
+F	/usr/bin/solve	6208	b2c5-390a
 +	#!/usr/bin/python\nimport math\nclass Bad(Exception):pass\ndef gcd(a,b):\n while b:a,b=(b,a%b)\n return abs(a)\ndef fr(a,b=1):\n if b==0:raise Bad('divide by zero')\n c=gcd(a,b)or 1\n if b<0:c=-c\n return(a//c,b//c)\ndef add(d,e,k=1):\n f=dict(d)\n for c in e:\n  a=f.ge
 +	t(c,(0,1));b=e[c];f[c]=fr(a[0]*b[1]+k*b[0]*a[1],a[1]*b[1])\n  if f[c][0]==0:del f[c]\n return f\n\ndef mul(d,e):\n f={}\n for a in d:\n  for b in e:c=''.join(sorted(a+b));f=add(f,{c:fr(d[a][0]*e[b][0],d[a][1]*e[b][1])})\n return f\nclass Reader:\n def __init__(b,a):
 +	b.s=a.replace(' ','').replace('**','^');b.i=0\n def now(a):return a.s[a.i:a.i+1]\n def take(b,a):\n  if b.now()==a and a:b.i+=1;return True\n def sum(c):\n  b=c.product()\n  while c.now()in('+','-'):\n   a=1 if c.take('+')else-1\n   if a<0:c.i+=1\n   b=add(b,c.prod
@@ -27,9 +27,13 @@ F	/usr/bin/solve	5231	6296-a41
 +	];f=[(e,add(c,mul(b,{'':c.get(d,(0,1))}),-1))for e,c in f]+[(d,b)]\n  for c in rows:\n   if list(c)==['']:print('0 = '+num(c[''])+': no solution');return\n  rows=[c for c in rows if c]\n if len(f)<len(h):print('many solutions:')\n else:print('so:')\n for d,b in 
 +	f:\n  c=mul(add(b,{d:(1,1)},-1),{'':(-1,1)})\n  if list(c)in([],['']):value(d,c.get('',(0,1)))\n  else:print(d+' = '+shown(c))\n\ndef solve(d):\n e=[equation(a)for a in d];g=sorted(set(''.join([''.join(c)for c in e])));f=max([len(b)for c in e for b in c]+[0])\n i
 +	f not g:print('always true'if not[c for c in e if c]else'never true')\n elif len(e)==1 and len(g)==1:\n  if f>2:raise Bad('only up to '+g[0]+'^2')\n  if f==2:square(e[0],g[0])\n  else:linear(e[0],g[0])\n elif f>1:raise Bad('several unknowns: only without powers
-+	 and products of them')\n elif[c for c in e if list(c)==['']]:print('no solution')\n else:system(e,g)\n\neqs=[a for a in argv[1:]if a]\nif not eqs:\n if sh.stdin is not None:eqs=[ln for ln in lines()if ln.strip()]\n else:\n  print('One equation in each line, an em
-+	pty line starts')\n  while True:\n   ln=sh.ask('= ')\n   if not ln or not ln.strip():break\n   eqs.append(ln)\nelif','in''.join(eqs)or[a for a in eqs if'='not in a]:eqs=[a for a in' '.join(eqs).split(',')if a.strip()]\n\nif not eqs:sh.err('usage: solve EQUATION..
-+	.   solve 2x+3=7   solve x+y=3 x-y=1');exit(1)\ntry:solve(eqs)\nexcept Bad as e:sh.err('solve: '+str(e));exit(1)\n
++	 and products of them')\n elif[c for c in e if list(c)==['']]:print('no solution')\n else:system(e,g)\n\ndef rowed(rows,c):\n d=[]\n for b in rows:\n  while len(b)>c:a=b.rfind(' ',10,c+1);a=a if a>0 else c;d.append(b[:a]);b='  '+b[a:].strip()\n  d.append(b)\n retur
++	n d\ndef app():\n global print\n if not hasattr(sh.term,'translate'):return\n from A84TK import App;ui=App(sh,'Solve')\n if not ui.ok():return\n rows=[];print=lambda s='':rows.append(str(s));eqs=[];i=0\n while True:\n  L=[('+ equation','g')]+([('= solve','b')]if e
++	qs else[])+eqs\n  k,i=ui.choose(L,i,'ENTER opens  < drop  CLEAR quit'if eqs else'like 2x+3=7 or x^2=9','clear left');n=i-2\n  if k=='clear':break\n  if k=='left':\n   if n>=0:eqs.pop(n)\n  elif i==1:\n   rows[:]=[]\n   try:solve(eqs)\n   except Bad as e:rows.appen
++	d(str(e))\n   ui.choose(rowed(rows,ui.w-2),len(rows)and 0,'CLEAR back','clear left')\n  else:\n   ln=ui.ask('= ',eqs[n]if n>=0 else'')\n   if ln and ln.strip():\n    if n>=0:eqs[n]=ln.strip()\n    else:eqs+=[x.strip()for x in ln.split(',')if x.strip()];i=1\n ui.c
++	lose();exit(0)\n\neqs=[a for a in argv[1:]if a]\nif not eqs and sh.stdin is None:app()\nif not eqs:\n if sh.stdin is not None:eqs=[ln for ln in lines()if ln.strip()]\n else:\n  print('One equation in each line, an empty line starts')\n  while True:\n   ln=sh.ask('=
++	 ')\n   if not ln or not ln.strip():break\n   eqs.append(ln)\nelif','in''.join(eqs)or[a for a in eqs if'='not in a]:eqs=[a for a in' '.join(eqs).split(',')if a.strip()]\n\nif not eqs:sh.err('usage: solve EQUATION...   solve 2x+3=7   solve x+y=3 x-y=1');exit(1)\n
++	try:solve(eqs)\nexcept Bad as e:sh.err('solve: '+str(e));exit(1)\n
 F	/usr/share/applications/solve.desktop	54	bee-12b1
 +	Name=Solve\nExec=solve\nIcon=nw4bc4w874cwlbb4kaog3kaug3\n
-END	5	c181-f014
+END	5	99aa-37b6

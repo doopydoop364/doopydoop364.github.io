@@ -1,0 +1,31 @@
+AR84 1
+name mines
+version 1.0
+desc mines: Minesweeper in three sizes; ENTER opens, + puts a flag, the best times are kept
+depends arch84>=0.0.7
+groups games
+needs 20000
+D	/usr/bin
+D	/usr/share
+D	/usr/share/applications
+F	/usr/bin/mines	4274	c8d7-ef91
++	#!/usr/bin/python\nfrom random import getrandbits,seed;from A84FS import ms_since,now_ms;SIZES=((9,9,10),(14,9,22),(17,10,34));C=18\nINK=((0,0,0),(90,150,255),(0,200,0),(235,60,60),(200,80,220),(245,140,30),(0,190,200),(225,225,225),(150,150,150))\nFILE='/hom
++	e/evo/.mines';CLOSED,OPEN,FLAG=(0,1,2)\nclass Field:\n def __init__(d,c,a,b):d.w,d.h,d.n=(c,a,b);d.mine=None;d.at=bytearray(c*a);d.left=c*a-b;d.lost=False\n def around(f,c):\n  d,e=(c%f.w,c//f.w)\n  return[b*f.w+a for b in range(max(0,e-1),min(f.h,e+2))for a in
++	 range(max(0,d-1),min(f.w,d+2))if a!=d or b!=e]\n def lay(d,a):\n  d.mine=bytearray(d.w*d.h);free=d.around(a)+[a];c=d.n\n  while c:\n   b=getrandbits(16)%len(d.mine)\n   if not d.mine[b]and b not in free:d.mine[b]=1;c-=1\n def near(c,a):return sum([c.mine[b]for 
++	b in c.around(a)])\n def flags(b):return sum([1 for a in b.at if a==FLAG])\n def flag(b,a):\n  if b.at[a]!=OPEN:b.at[a]=FLAG-b.at[a]\n def open(e,a):\n  if e.mine is None:e.lay(a)\n  if e.at[a]==OPEN:\n   f=e.around(a)\n   if len([b for b in f if e.at[b]==FLAG])!=
++	e.near(a):return[]\n  else:f=[a]\n  d=[]\n  while f:\n   b=f.pop()\n   if e.at[b]!=CLOSED:continue\n   e.at[b]=OPEN;d.append(b)\n   if e.mine[b]:e.lost=True;continue\n   e.left-=1\n   if not e.near(b):f+=[c for c in e.around(b)if e.at[c]==CLOSED]\n  return d\n\nclass 
++	Game:\n def __init__(b,level):b.f=a=Field(*SIZES[level]);b.x,b.y=((320-a.w*C)//2,22+(186-a.h*C)//2)\n def box(f,d,e,c,b,a):td.set_color(a[0],a[1],a[2]);td.fill_rect(d,e,c,b)\n def cell(h,d,here=False):\n  c=h.f;f,g=(h.x+d%c.w*C,h.y+d//c.w*C);a=c.at[d];i=a==OPE
++	N or(c.lost and c.mine[d]and(a!=FLAG))\n  h.box(f,g,C,C,(230,200,0)if here else(0,0,0))\n  h.box(f+2,g+2,C-3,C-3,((150,30,30)if c.mine[d]and a==OPEN else(28,32,38))if i else(90,105,120))\n  if a==FLAG:\n   h.box(f+6,g+4,2,11,(225,225,225));h.box(f+8,g+4,6,5,(2
++	35,60,60))\n   if c.lost and(not c.mine[d]):td.draw_line(f+3,g+3,f+15,g+15)\n  elif i and c.mine[d]:h.box(f+6,g+6,7,7,(225,225,225))\n  elif i and c.near(d):e=c.near(d);b=INK[e];td.set_color(b[0],b[1],b[2]);td.draw_text(f+5,g+19,str(e))\n def head(b,a):b.box(0
++	,0,320,20,(0,0,0));td.set_color(0,200,0);td.draw_text(4,19,a)\n def state(a,b):a.head('Mines '+str(a.f.n-a.f.flags())+'   '+str(0 if b is None else ms_since(b)//1000)+' s')\n def play(g):\n  a=g.f;t.reset()\n  for c in range(a.w*a.h):g.cell(c)\n  b=a.h//2*a.w+a
++	.w//2;h=None;g.cell(b,True);g.state(h)\n  while True:\n   d=key(1)\n   if d==45:return False\n   e,f=(b%a.w,b//a.w)\n   if d in(24,25,26,34):g.cell(b);e=(e+(d==26)-(d==24))%a.w;f=(f+(d==34)-(d==25))%a.h;b=f*a.w+e\n   elif d==105 and a.at[b]!=FLAG:\n    if h is No
++	ne:seed(now_ms()or 1);h=now_ms()\n    for c in a.open(b):g.cell(c)\n   elif d in(85,102):a.flag(b)\n   else:continue\n   if a.lost:\n    for c in range(a.w*a.h):\n     if a.mine[c]or a.at[c]==FLAG:g.cell(c,c==b)\n    return None\n   g.cell(b,True)\n   if not a.left
++	:return max(1,ms_since(h)//1000)\n   g.state(h)\n\ndef times():a=sh.vfs.read(FILE).split()if sh.vfs.isfile(FILE)else[];return[int(b)if b.isdigit()else 0 for b in(a+['0']*3)[:3]]\ndef choose(a):\n t.reset();td.set_color(0,200,0);td.draw_text(4,19,'Mines')\n for b
++	 in range(3):\n  td.set_color(225,225,225)\n  td.draw_text(40,60+24*b,str(b+1)+'  '+('small','middle','large')[b]+('   best '+str(a[b])+' s'if a[b]else''))\n td.set_color(125,125,125)\n for b,d in enumerate(('ENTER opens   + flag','1 2 3 choose   CLEAR leaves'
++	)):td.draw_text(4,180+24*b,d)\n while True:\n  c=key(1)\n  if c==45:return\n  if c in(92,93,94):return c-92\n  if c==105:return 0\n\ndef main(level):\n while True:\n  a=times()\n  if level is None:\n   level=choose(a)\n   if level is None:return\n  b=Game(level);d=b.pl
++	ay()\n  if d is False:return\n  if d and(d<a[level]or not a[level]):a[level]=d;sh.vfs.write(FILE,' '.join([str(e)for e in a])+'\\n');d=str(d)+' s, the best!'\n  elif d:d=str(d)+' s, best '+str(a[level])\n  b.head('Won: '+d if d else'Boom!  ENTER again');c=0\n  w
++	hile c not in(45,105):c=key(1)\n  if c==45:return\n\nt=sh.term;td=getattr(t,'td',None);key=getattr(getattr(t,'ti',None),'get_key',None)\nif len(argv)>2 or(len(argv)==2 and argv[1]not in('1','2','3')):sh.err('usage: mines [1|2|3]   (small, middle, large)');exit
++	(2)\nif td is None or not hasattr(td,'fill_rect'):sh.err('mines: needs the screen of the calculator');exit(1)\n\ntry:main(int(argv[1])-1 if len(argv)>1 else None)\nfinally:t.reset()\n
+F	/usr/share/applications/mines.desktop	64	d581-15c4
++	Name=Mines\nExec=mines\nIcon=kw8a8kr4cs3rd8b3r7bm8r9adcrc7e6yg5e3\n
+END	5	5311-bcee

@@ -1,0 +1,25 @@
+AR84 1
+name stats
+version 1.2
+desc mean, median, quartiles, deviation; the line through points
+depends arch84>=0.0.8
+groups apps
+needs 15000
+D	/usr/bin
+D	/usr/share
+D	/usr/share/applications
+F	/usr/bin/stats	2790	32ee-5e86
++	#!/usr/bin/python\nimport math;o={};a=argv[1:]\nif a and a[0]=='-l':o['l']=a.pop(0)\nif not a and sh.stdin is not None:a=[w for ln in lines()for w in ln.split()]\nelif len(a)==1 and sh.vfs.isfile(sh.resolve(a[0])):a=[w for ln in lines(a[0])for w in ln.split()]
++	\ndef show(name,a):print(name+' '*(8-len(name))+'%.9g'%a)\ndef middle(b):a=len(b);return(b[(a-1)//2]+b[a//2])/2\n\ndef line(d):\n c=len(d);g=sum([e for e,f in d])/c;h=sum([f for e,f in d])/c;i=sum([(e-g)**2 for e,f in d]);k=sum([(f-h)**2 for e,f in d])\n j=sum([
++	(e-g)*(f-h)for e,f in d])\n if c<2 or i==0:raise ValueError('two points with different x at least')\n b=j/i;a=h-b*g;print('y = %.7g x %s %.7g'%(b,'-'if a<0 else'+',abs(a)));show('slope',b);show('at 0',a)\n if k:show('r',j/math.sqrt(i*k))\n\ndef five(b,a):\n show
++	('min',b[0])\n if a>1:show('Q1',middle(b[:a//2]))\n show('median',middle(b))\n if a>1:show('Q3',middle(b[(a+1)//2:]))\n show('max',b[-1])\ndef one(d):\n d.sort();b=len(d);a=sum(d)/b;c=sum([(e-a)**2 for e in d]);show('n',b);show('sum',sum(d));show('mean',a)\n if b
++	>1:show('Sx',math.sqrt(c/(b-1)))\n show('sigma',math.sqrt(c/b));five(d,b)\n\ndef read(a,b):\n if b:return[(float(e),float(f))for e,f in[d.split(',')for d in a]]\n return[float(d)for c in a for d in c.split(',')if d]\ndef app():\n global print\n if not hasattr(sh.t
++	erm,'translate'):return\n from A84TK import App;ui=App(sh,'Stats')\n if not ui.ok():return\n rows=[];print=lambda s:rows.append(str(s));a=[];i=0\n while True:\n  l=bool(a)and','in a[0];L=[('+ numbers, or points X,Y','g')]+([('= results of '+str(len(a)),'b')]if 
++	a else[])+a\n  k,i=ui.choose(L,i,'ENTER opens  < drop  CLEAR quit'if a else'several at once: 3 5 8.5','clear left');n=i-2\n  if k=='clear':break\n  if k=='left':\n   if n>=0:a.pop(n)\n  elif i==1:\n   rows[:]=[]\n   try:(line if l else one)(read(a,l))\n   except V
++	alueError as e:rows.append(str(e))\n   ui.choose(rows,0,'CLEAR back','clear left')\n  else:\n   w=(ui.ask('+ ',a[n]if n>=0 else'')or'').split()\n   try:\n    if[x for x in(a[:n]+a[n+1:]if n>=0 else a)+w if x.count(',')!=w[0].count(',')or x.count(',')>1]:\n     u
++	i.msg='numbers or points, not both';continue\n    read(w,','in w[0])if w else 0\n   except ValueError:ui.msg='a number is wrong';continue\n   if n>=0:a[n:n+1]=w or[a[n]]\n   elif w:a+=w;i=1\n ui.close();exit(0)\n\nif not argv[1:]and sh.stdin is None:\n app();print
++	('Numbers, or points as X,Y. An empty line starts')\n while True:\n  ln=sh.ask('+ ')\n  if not ln or not ln.strip():break\n  a+=ln.split()\n if a and(not[w for w in a if w.count(',')!=1]):o['l']=1\ntry:v=read(a,'l'in o)\nexcept ValueError:sh.err('stats: not '+('p
++	oints X,Y'if'l'in o else'a number')+': '+' '.join(a)[:40]);exit(1)\n\nif not v:sh.err('usage: stats NUMBER...   stats -l X,Y X,Y ...');exit(1)\ntry:(line if'l'in o else one)(v)\nexcept ValueError as e:sh.err('stats: '+str(e));exit(1)\n
+F	/usr/share/applications/stats.desktop	54	c07-12a0
++	Name=Stats\nExec=stats\nIcon=kw332vw3wu2g8k6cygc6kro66q\n
+END	5	f71e-4b7

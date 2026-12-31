@@ -1,6 +1,6 @@
 AR84 1
 name calc
-version 1.2
+version 1.3
 desc calc: exact fractions, variables, 2pi, 5!, sin 30
 depends arch84>=0.0.8
 groups apps
@@ -8,7 +8,7 @@ needs 25000
 D	/usr/bin
 D	/usr/share
 D	/usr/share/applications
-F	/usr/bin/calc	5669	c910-bd57
+F	/usr/bin/calc	6474	30ce-b7c0
 +	#!/usr/bin/python\nimport math;v=sh.vfs;F=sh.resolve('~/.calc');V={'ans':(0,1)};deg=[False]\nclass Bad(Exception):pass\ndef gcd(a,b):\n while b:a,b=(b,a%b)\n return a\ndef fr(a,b):\n if b==0:raise Bad('divide by zero')\n c=gcd(abs(a),abs(b))or 1\n if b<0:c=-c\n a//=
 +	c;b//=c\n if len(str(b))>12 or a>10**60 or a<-10**60:return a/b\n return(a,b)\n\ndef fl(a):return a if isinstance(a,float)else a[0]/a[1]\ndef number(c):\n b=c.find('e');a=0\n if b>0:a=int(c[b+1:]);c=c[:b]\n b=c.find('.')\n if b>=0:a-=len(c)-b-1;c=c[:b]+c[b+1:]\n if 
 +	not c or'.'in c or abs(a)>40:raise Bad('bad number')\n return fr(int(c)*10**max(a,0),10**max(-a,0))\ndef power(a,b):\n if not isinstance(a,float)and(not isinstance(b,float))and(b[1]==1)and(abs(b[0])<=400):\n  c=abs(b[0])\n  if len(str(max(abs(a[0]),a[1])))*c<40
@@ -30,8 +30,11 @@ F	/usr/bin/calc	5669	c910-bd57
 +	pected '+b.a[0])\n  if isinstance(d,float)and(d!=d or d in(float('inf'),-float('inf'))):raise Bad('too large')\n except(OverflowError,ValueError):raise Bad('too large')\n V['ans']=d\n if name:V[name]=d\n return(name+' = 'if name else'')+shown(d)\n\nif v.isfile(F)
 +	:\n for ln in v.lines(F):\n  w=ln.split(' ')\n  if w[0]=='deg':deg[0]=True\n  elif len(w)==3:V[w[0]]=(int(w[1]),int(w[2]))\n  elif len(w)==2:V[w[0]]=float(w[1])\ndef save():\n b='deg\\n'if deg[0]else''\n for a in sorted(V):c=V[a];b+=a+' '+(repr(c)if isinstance(c,fl
 +	oat)else'%d %d'%c)+'\\n'\n v.write(F,b)\ndef one(b):\n try:print(answer(b));return 0\n except Bad as a:sh.err('calc: '+str(a));return 1\n\nif len(argv)>1:\n st=one(' '.join(argv[1:]))\n if not st:save()\n exit(st)\nif sh.stdin is not None:\n for ln in lines():\n  if ln
-+	.strip():_bad[0]=one(ln)or _bad[0]\n exit(0)\nprint('calc: '+('degrees'if deg[0]else'radians')+', CLEAR on an empty line leaves')\nwhile True:\n ln=sh.ask('> ')\n if ln is None or ln.strip()in('exit','quit'):break\n if ln.strip():one('ans'+ln if ln.strip()[0]in'
-+	+*/^'else ln);sh.flush_out()\n\nsave()\n
++	.strip():_bad[0]=one(ln)or _bad[0]\n exit(0)\ndef screen(k,i,f):\n if not hasattr(sh.term,'translate'):return False\n from A84TK import App;j=App(sh,i(''))\n if not j.ok():return False\n e=sh.term;rows=f\n while True:\n  e.lines=[];e.write('\\x1b[1;32m'+i('')+'\\x1b
++	[0m\\n'+''.join([d+'\\n'for d in rows[-j.h+2:]]));j.reset();h=sh.ask('> ')\n  if h is None:break\n  if not h.strip():continue\n  g,a=k(h);b='\\x1b[0m'if g else'\\x1b[31m';c=j.w-len(h)-len(a)\n  rows=(rows+(['\\x1b[90m'+h+b+' '*c+a]if c>1 else['\\x1b[90m'+h[:j.w],b+'
++	 '*(j.w-len(a))+a[:j.w]]))[-20:]\n j.close();return True\n\ndef work(b):\n b=b.strip()\n try:return(True,answer('ans'+b if b[0]in'+*/^'else b))\n except Bad as a:return(False,str(a))\nif screen(work,lambda s:'Calc  '+('degrees'if deg[0]else'radians'),['\\x1b[90m1/
++	3+1/6  sqrt 2  x=7  deg  rad','ans is the last answer\\x1b[0m']):\n save();exit(0)\nprint('calc: '+('degrees'if deg[0]else'radians')+', CLEAR on an empty line leaves')\n\nwhile True:\n ln=sh.ask('> ')\n if ln is None or ln.strip()in('exit','quit'):break\n if ln.st
++	rip():one('ans'+ln if ln.strip()[0]in'+*/^'else ln);sh.flush_out()\nsave()\n
 F	/usr/share/applications/calc.desktop	67	f9cb-15f8
 +	Name=Calc\nExec=calc\nIcon=dk54qage6h6w5h66wfh66oph66w5q66wfq66opq66\n
-END	5	ae2-ab8b
+END	5	7308-b8aa

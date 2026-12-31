@@ -1,11 +1,13 @@
 AR84 1
 name qr
-version 1.0
+version 1.2
 desc qr: shows a text or a link as a QR code, for the camera of a phone
 depends arch84>=0.0.9
 needs 20000
 D	/usr/bin
-F	/usr/bin/qr	3871	9b5f-4f33
+D	/usr/share
+D	/usr/share/applications
+F	/usr/bin/qr	4373	1fcd-eaf6
 +	#!/usr/bin/python\nCORRECTION=((7,10,15,20,26,18,20,24,30,18),(10,16,26,18,24,16,18,22,22,26))\nBLOCKS=((1,1,1,1,1,2,2,2,2,4),(1,1,1,2,2,4,4,4,5,5));WORDS=(26,44,70,100,134,172,196,242,292,346);MARK,DARK=(2,1)\ndef room(b,a):return WORDS[b-1]-CORRECTION[a][b-
 +	1]*BLOCKS[a][b-1]\ndef words(a,m,i):\n t=room(m,i);p=4<<(8 if m<10 else 16)|len(a);j=12 if m<10 else 20\n if max(a)>127:p|=1818<<j;j+=12\n b=bytearray()\n for n in a:\n  p=p<<8|n;j+=8\n  while j>=8:j-=8;b.append(p>>j&255);p&=(1<<j)-1\n if len(b)<t:b.append(p<<8-j&
 +	255)\n v=236\n while len(b)<t:b.append(v);v^=236^17\n q=bytearray(512);r=bytearray(256);n=1\n for f in range(255):q[f]=q[f+255]=n;r[n]=f;n=n<<1^(285 if n>127 else 0)\n c=CORRECTION[i][m-1];e=bytearray(c);e[-1]=1\n for f in range(c):\n  for g in range(c):e[g]=(q[r
@@ -19,7 +21,11 @@ F	/usr/bin/qr	3871	9b5f-4f33
 +	%3)%2==0\ndef cover(f,e):\n l=None\n for d in range(8):\n  h=0\n  for a in range(2,e,5):\n   g=c=-1\n   for b in range(e):\n    k=f[a*e+b];k=k&1^(not k&MARK and dark(d,b,a));h+=k==g;g=k;k=f[b*e+a];k=k&1^(not k&MARK and dark(d,a,b));h+=k==c\n    c=k\n  if l is None o
 +	r h<l[0]:l=(h,d)\n d=l[1]\n for j in range(e):\n  for i in range(e):\n   if not f[j*e+i]&MARK and dark(d,i,j):f[j*e+i]^=1\n return d\n\ndef code(a):\n for e in range(1,11):\n  for b in(1,0):\n   if len(a)+(2 if e<10 else 3)+(max(a)>127)<=room(e,b):d,c=grid(e);fill(d
 +	,c,words(a,e,b));form(d,c,b,cover(d,c));return(d,c)\ndef draw(td,g,e):\n f=210//(e+8);a=(320-e*f)//2;b=(210-e*f)//2;td.set_color(255,255,255);td.fill_rect(0,0,320,210);td.set_color(0,0,0)\n for i in range(e):\n  c=None\n  for h in range(e+1):\n   d=h<e and g[i*e
-+	+h]&1\n   if d and c is None:c=h\n   elif not d and c is not None:td.fill_rect(a+c*f,b+i*f,(h-c)*f,f);c=None\n\ns=' '.join(argv[1:])\nif not s and sh.stdin is not None:s='\\n'.join(lines()).rstrip('\\n')\ntd=getattr(sh.term,'td',None)\nif not s:sh.err('usage: qr TE
-+	XT, or COMMAND | qr');exit(2)\nif td is None or not hasattr(td,'fill_rect'):sh.err('qr: needs the screen of the calculator');exit(1)\nb=s.encode();r=code(b)\nif r is None:sh.err('qr: '+str(len(b))+' bytes, 271 fit');exit(1)\n\ndraw(td,*r)\nwhile sh.term.ti.get_k
-+	ey(1)==32:pass\nsh.term.reset()\n
-END	2	a724-de80
++	+h]&1\n   if d and c is None:c=h\n   elif not d and c is not None:td.fill_rect(a+c*f,b+i*f,(h-c)*f,f);c=None\n\nlow=argv[2]if argv[1:2]==['-c']and len(argv)>3 else'';s=' '.join(argv[3 if low else 1:])\nif not s and sh.stdin is not None:s='\\n'.join(lines()).rstr
++	ip('\\n')\ntd=getattr(sh.term,'td',None)\nif not s and sh.stdin is None and(td is not None)and hasattr(sh.term,'translate'):\n from A84TK import App;ui=App(sh,'QR code')\n if ui.ok():\n  while True:\n   s=ui.ask('Text or link: ',s)\n   if not s:break\n   ui.paint([
++	'','One moment...']);r=code(s.encode())\n   if r is None:ui.paint(['','Too long: 271 bytes fit'],'any key: back')\n   else:draw(td,*r)\n   ui.key()\n  ui.close();exit(0)\n\nif not s:sh.err('usage: qr TEXT, or COMMAND | qr');exit(2)\nif td is None or not hasattr(t
++	d,'fill_rect'):sh.err('qr: needs the screen of the calculator');exit(1)\nb=s.encode();r=code(b)\nif r is None:sh.err('qr: '+str(len(b))+' bytes, 271 fit');exit(1)\ndraw(td,*r)\nif low:td.draw_text((320-10*len(low))//2,208,low)\n\nwhile sh.term.ti.get_key(1)==32:
++	pass\nsh.term.reset()\n
+F	/usr/share/applications/qr.desktop	78	eaa9-190a
++	Name=QR\nExec=qr\nIcon=wk33aaw6644kn3aawq644k3naaw6q44kg544khe54kph54kin48kqq65\n
+END	5	8650-beb6
