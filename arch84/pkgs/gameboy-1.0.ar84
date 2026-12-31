@@ -1,0 +1,19 @@
+AR84 1
+name gameboy
+version 1.0
+desc gameboy: plays Game Boy games (not Color, no sound); needs EVOKER 2
+depends arch84>=0.0.9
+groups games
+D	/usr/bin
+D	/usr/lib
+D	/usr/lib/evoker
+D	/usr/share
+D	/usr/share/applications
+F	/usr/bin/gameboy	288	95b8-6056
++	#!/bin/sh\n# gameboy: the program is in the Archive, A84EP brought it (its source: native/gameboy)\nif test -f /var/lib/evoker; then\n  evoker gameboy\nelse\n  echo "gameboy: the program itself is not here yet. It needs EVOKER 2 and a new Arch84: sudo pacman -S
++	yu, then sudo evoker --sync"\nfi\n
+F	/usr/lib/evoker/gameboy	98	4656-1a33
++	gameboy-1.0.evapp 33768 172-bd43 f1f18b031afe74632de3203e20604ee9067fc148c483c6ba3882a07a4600b7e5\n
+F	/usr/share/applications/gameboy.desktop	63	c3bc-1586
++	Name=GameBoy\nExec=gameboy\nIcon=bw80kzna3gckbl72kdj37rnk33rkn33\n
+END	8	f2f2-7d5
